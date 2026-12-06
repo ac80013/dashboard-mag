@@ -537,6 +537,7 @@ function WidgetByType({
   light_entity_id,
   media_player_entity_id,
   climate_entity_id,
+  cover_entity_id,
   background_image,
   background_image_dark,
   image_conditions,
@@ -596,6 +597,7 @@ function WidgetByType({
   light_entity_id?: string;
   media_player_entity_id?: string;
   climate_entity_id?: string;
+  cover_entity_id?: string;
   background_image?: string;
   background_image_dark?: string;
   image_conditions?: { operator: string; value: string; image: string; image_dark?: string }[];
@@ -857,6 +859,7 @@ function WidgetByType({
           light_entity_id={light_entity_id}
           media_player_entity_id={media_player_entity_id}
           climate_entity_id={climate_entity_id}
+          cover_entity_id={cover_entity_id}
           background_image={background_image}
         />
       );
@@ -1100,6 +1103,7 @@ export default function DashboardEditPage() {
     modal_light_entity_ids?: string[];
     media_player_entity_id?: string;
     climate_entity_id?: string;
+    cover_entity_id?: string;
     area_id?: string;
     background_image?: string;
     background_image_dark?: string;
@@ -1180,6 +1184,7 @@ export default function DashboardEditPage() {
     modal_light_entity_ids: [],
     media_player_entity_id: "",
     climate_entity_id: "",
+    cover_entity_id: "",
     area_id: "",
     background_image: "",
     background_image_dark: "",
@@ -1361,6 +1366,7 @@ export default function DashboardEditPage() {
           light_entity_id: child.light_entity_id ?? "",
           media_player_entity_id: child.media_player_entity_id ?? "",
           climate_entity_id: child.climate_entity_id ?? "",
+          cover_entity_id: child.cover_entity_id ?? "",
           area_id: child.area_id ?? "",
           background_image: child.background_image ?? "",
           background_image_dark: child.background_image_dark ?? "",
@@ -1475,6 +1481,7 @@ export default function DashboardEditPage() {
         light_entity_id: editingWidget.light_entity_id ?? "",
         media_player_entity_id: editingWidget.media_player_entity_id ?? "",
         climate_entity_id: editingWidget.climate_entity_id ?? "",
+        cover_entity_id: editingWidget.cover_entity_id ?? "",
         area_id: editingWidget.area_id ?? "",
         background_image: editingWidget.background_image ?? "",
         background_image_dark: editingWidget.background_image_dark ?? "",
@@ -2314,7 +2321,7 @@ export default function DashboardEditPage() {
 
   function handleUpdateTile(
     widgetId: string,
-    updates: { title?: string; subtitle?: string; textMode?: "title" | "subtitle" | "text"; entity_id?: string; consumption_entity_id?: string; grid_entity_id?: string; humidity_entity_id?: string; display_mode?: "standard" | "compact" | "graph"; show_icon?: boolean; show_state?: boolean; script_ids?: string[]; script_names?: Record<string, string>; cleaned_area_entity_id?: string; progress_entity_id?: string; light_entity_id?: string; media_player_entity_id?: string; climate_entity_id?: string; area_id?: string; background_image?: string; background_image_dark?: string; image_conditions?: { operator: string; value: string; image: string; image_dark?: string }[]; icon_background_color?: string; width?: number; height?: number; icon?: string; size?: string; conditions?: { operator: string; value: string; color: string }[]; alignment?: "start" | "center" | "end" | "between"; children?: WidgetConfig[]; current_entity_id?: string; today_entity_id?: string; accent?: "consumption" | "production"; period?: "week" | "month"; max_value?: number; minimal?: boolean; scale?: number; label?: string; color?: string; refresh?: number; show_title?: boolean; show_team_names?: boolean; show_form?: boolean; show_progress?: boolean; page?: number }
+    updates: { title?: string; subtitle?: string; textMode?: "title" | "subtitle" | "text"; entity_id?: string; consumption_entity_id?: string; grid_entity_id?: string; humidity_entity_id?: string; display_mode?: "standard" | "compact" | "graph"; show_icon?: boolean; show_state?: boolean; script_ids?: string[]; script_names?: Record<string, string>; cleaned_area_entity_id?: string; progress_entity_id?: string; light_entity_id?: string; media_player_entity_id?: string; climate_entity_id?: string; cover_entity_id?: string; area_id?: string; background_image?: string; background_image_dark?: string; image_conditions?: { operator: string; value: string; image: string; image_dark?: string }[]; icon_background_color?: string; width?: number; height?: number; icon?: string; size?: string; conditions?: { operator: string; value: string; color: string }[]; alignment?: "start" | "center" | "end" | "between"; children?: WidgetConfig[]; current_entity_id?: string; today_entity_id?: string; accent?: "consumption" | "production"; period?: "week" | "month"; max_value?: number; minimal?: boolean; scale?: number; label?: string; color?: string; refresh?: number; show_title?: boolean; show_team_names?: boolean; show_form?: boolean; show_progress?: boolean; page?: number }
   ) {
     setWidgets((prev) =>
       prev.map((w) => (w.id === widgetId ? { ...w, ...updates } : w))
@@ -3092,6 +3099,7 @@ export default function DashboardEditPage() {
                       light_entity_id={w.light_entity_id}
                       media_player_entity_id={w.media_player_entity_id}
                       climate_entity_id={w.climate_entity_id}
+                      cover_entity_id={w.cover_entity_id}
                       background_image={w.background_image}
                       background_image_dark={w.background_image_dark}
                       image_conditions={w.image_conditions}
@@ -3739,6 +3747,7 @@ export default function DashboardEditPage() {
                 light_entity_id: w.light_entity_id,
                 media_player_entity_id: w.media_player_entity_id,
                 climate_entity_id: w.climate_entity_id,
+                cover_entity_id: w.cover_entity_id,
                 background_image: w.background_image,
                 icon_background_color: w.icon_background_color,
                 width: w.width,
@@ -5365,6 +5374,18 @@ export default function DashboardEditPage() {
                             emptyOption={t("editPanel.none")}
                           />
                           <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("editPanel.lightHint")}</p>
+                        </div>
+                        <div>
+                          <EntitySelectWithSearch
+                            entities={entities}
+                            value={editForm.cover_entity_id ?? ""}
+                            onChange={(v) => setEditForm((prev) => ({ ...prev, cover_entity_id: v || undefined }))}
+                            filter={(e) => e.entity_id.startsWith("cover.")}
+                            label={t("editPanel.cover")}
+                            placeholder={t("editPanel.searchCover")}
+                            emptyOption={t("editPanel.none")}
+                          />
+                          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("editPanel.coverHint")}</p>
                         </div>
                         <div>
                           <EntitySelectWithSearch
@@ -8496,6 +8517,7 @@ export default function DashboardEditPage() {
                           light_entity_id: editForm.light_entity_id || undefined,
                           media_player_entity_id: editForm.media_player_entity_id || undefined,
                           climate_entity_id: editForm.climate_entity_id || undefined,
+                          cover_entity_id: editForm.cover_entity_id || undefined,
                           area_id: editForm.area_id || undefined,
                           background_image: editForm.background_image || undefined,
                           icon_background_color: editForm.icon_background_color || undefined,

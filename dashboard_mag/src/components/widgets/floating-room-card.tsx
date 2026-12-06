@@ -118,6 +118,7 @@ export type RoomCardWidgetItem = {
   modal_cards?: { id: string; type: "light" | "climate" | "media_player"; entity_id: string }[];
   media_player_entity_id?: string;
   climate_entity_id?: string;
+  cover_entity_id?: string;
   background_image?: string;
   icon_background_color?: string;
   width?: number;
@@ -396,6 +397,7 @@ export function FloatingRoomCard({
         light_entity_id={widget.light_entity_id}
         media_player_entity_id={widget.media_player_entity_id}
         climate_entity_id={widget.climate_entity_id}
+        cover_entity_id={widget.cover_entity_id}
         background_image={widget.background_image}
         icon_background_color={widget.icon_background_color}
         width={totalWidth}

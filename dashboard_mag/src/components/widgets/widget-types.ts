@@ -405,6 +405,8 @@ export type RoomCardProps = WidgetBaseProps & {
   media_player_entity_id?: string;
   /** Entity voor klimaat; toont temperatuur/thermometer-icoon. */
   climate_entity_id?: string;
+  /** Tapparella della stanza (cover.*): pulsante per aprirla/chiuderla. */
+  cover_entity_id?: string;
   /** Optionele achtergrondafbeelding voor de kaart (URL). */
   background_image?: string;
   /** Achtergrondkleur van het icoon-badge (hex, bijv. #3B82F6). */

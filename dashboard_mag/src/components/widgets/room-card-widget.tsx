@@ -1,9 +1,10 @@
 "use client";
 
 import { cssUrl } from "@/lib/base-path";
-import { useState, useCallback } from "react";
-import { Lightbulb, Disc3, MoreVertical, Thermometer } from "lucide-react";
+import { useState, useCallback, useRef } from "react";
+import { Blinds, Lightbulb, Disc3, MoreVertical, Thermometer } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { coverToggleService, coverView } from "@/lib/cover-state";
 import { isPlayingMediaPlayerState } from "@/lib/media-player-state";
 import { useEntityStateStore } from "@/stores/entity-state-store";
 import { useTranslation } from "@/hooks/use-translation";
@@ -36,6 +37,7 @@ export function RoomCardWidget({
   light_entity_id,
   media_player_entity_id,
   climate_entity_id,
+  cover_entity_id,
   background_image,
   icon_background_color,
   width,
@@ -56,12 +58,22 @@ export function RoomCardWidget({
   const climateEntity = useEntityStateStore((s) =>
     climate_entity_id ? s.getState(climate_entity_id) : null
   );
+  const coverEntity = useEntityStateStore((s) =>
+    cover_entity_id ? s.getState(cover_entity_id) : null
+  );
   const setStates = useEntityStateStore((s) => s.setStates);
   const updateEntityState = useEntityStateStore((s) => s.updateEntityState);
 
   const [loading, setLoading] = useState(false);
+  const coverPendingRef = useRef(false);
   const isLightOn = lightEntity?.state === "on";
   const isMediaPlaying = isPlayingMediaPlayerState(mediaEntity?.state);
+  const cover = coverView(coverEntity);
+  const coverLabel = cover.moving
+    ? t("roomCard.coverStop")
+    : cover.isOpen
+      ? t("roomCard.coverClose")
+      : t("roomCard.coverOpen");
 
   const refreshState = useCallback(async () => {
     const res = await fetch("/api/ha/state").then((r) => r.json());
@@ -91,6 +103,30 @@ export function RoomCardWidget({
       setLoading(false);
     }
   }, [light_entity_id, isLightOn, updateEntityState, refreshState]);
+
+  /** Tapparella: se si muove la ferma, se è aperta la chiude, altrimenti la apre. */
+  const toggleCover = async () => {
+    if (!cover_entity_id || cover.unavailable || coverPendingRef.current) return;
+    coverPendingRef.current = true;
+    playUiClick();
+    try {
+      const res = await fetch("/api/ha/call-service", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          entity_id: cover_entity_id,
+          domain: "cover",
+          service: coverToggleService(cover),
+        }),
+      });
+      // La tapparella ci mette un po' a partire: si rilegge lo stato poco dopo.
+      if (res.ok) setTimeout(() => refreshState().catch(() => {}), 700);
+    } catch {
+      // Rete o Home Assistant non raggiungibili: resta lo stato di prima.
+    } finally {
+      coverPendingRef.current = false;
+    }
+  };
 
   const IconComponent = CARD_ICONS[icon] ?? CARD_ICONS.Home;
   const isConfigured = Boolean(entity_id?.trim());
@@ -166,7 +202,7 @@ export function RoomCardWidget({
                 "text-xs truncate w-full mt-0.5",
                 background_image ? "text-white/90" : embedded ? "text-gray-600 dark:text-white/70" : "text-gray-500 dark:text-gray-400"
               )}>
-                {isConfigured ? entityValue : (!entity_id && !light_entity_id && !media_player_entity_id ? t("roomCard.chooseEntities") : null)}
+                {isConfigured ? entityValue : (!entity_id && !light_entity_id && !media_player_entity_id && !cover_entity_id ? t("roomCard.chooseEntities") : null)}
               </p>
             </div>
             {onMoreClick && (
@@ -225,6 +261,32 @@ export function RoomCardWidget({
                   aria-hidden
                 />
               </div>
+            )}
+            {cover_entity_id && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); void toggleCover(); }}
+                disabled={cover.unavailable}
+                className={cn(
+                  "flex shrink-0 items-center justify-center rounded-full h-9 w-9 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:opacity-50",
+                  embedded
+                    ? cover.isOpen
+                      ? "bg-[#FFD41D] text-white"
+                      : "bg-gray-300 text-gray-600 dark:bg-white/20 dark:text-white/60"
+                    : cover.isOpen
+                      ? "bg-[#FFD41D] text-white shadow-sm"
+                      : "bg-gray-200 dark:bg-gray-600 text-gray-500 dark:text-gray-400",
+                  cover.moving && "animate-pulse"
+                )}
+                aria-label={coverLabel}
+                title={coverLabel}
+              >
+                <Blinds
+                  className="h-5 w-5 shrink-0"
+                  strokeWidth={cover.isOpen ? 1.75 : 1.5}
+                  aria-hidden
+                />
+              </button>
             )}
             {light_entity_id && (
               <button

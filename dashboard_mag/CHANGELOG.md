@@ -1,8 +1,21 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 4 dicembre 2026 (versione 3.3.4).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 6 dicembre 2026 (versione 3.4.0).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.4.0]
+
+La tessera della stanza ora ha anche il pulsante della tapparella.
+
+### Novità
+
+- **Tessera stanza: pulsante tapparella**: nella modifica della tessera «Stanza» c'è il nuovo campo «Tapparella». Se lo si compila, accanto alla luce compare un'icona: un tocco apre la tapparella, se è aperta la chiude, e mentre si muove la ferma. L'icona è gialla quando la tapparella è aperta e pulsa mentre si muove; se la tapparella non è raggiungibile il pulsante è disattivato.
+
+### Note
+
+- Il campo è facoltativo: le tessere già create restano come prima.
+- Il tocco sul pulsante non apre la pagina della stanza, come per la luce.
 
 ## [3.3.4]
 
