@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/use-translation";
 import {
   clampCoverCardHeight,
   clampCoverCardWidth,
+  floatingCardSize,
   coverCardDefaultSize,
   resizeCoverCardFromBottomRight,
 } from "@/lib/cover-card";
@@ -331,7 +332,7 @@ export function FloatingButtonCard({
         icon={widget.icon}
         card_layout={widget.card_layout ?? "horizontal"}
         show_status={widget.show_status}
-        size="md"
+        size={floatingCardSize(widget.card_layout, cardWidth)}
         editMode={editMode}
         className="h-full w-full"
         onMoreClick={editMode ? onEdit : undefined}

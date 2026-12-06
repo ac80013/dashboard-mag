@@ -16,6 +16,14 @@ export function coverCardDefaultSize(layout: CoverCardLayout | undefined): { wid
   return { width: 240, height: 80 };
 }
 
+/** Sotto questa larghezza le card orizzontali usano margini stretti, così i nomi lunghi non vengono tagliati. */
+export const COMPACT_CARD_MAX_WIDTH = 180;
+
+/** Misura dei margini interni di una card flottante (Pulsante, Persona): stretti se la card è stretta. */
+export function floatingCardSize(layout: CoverCardLayout | undefined, width: number): "sm" | "md" {
+  return layout !== "square" && width < COMPACT_CARD_MAX_WIDTH ? "sm" : "md";
+}
+
 export function clampCoverCardWidth(value: number): number {
   return Math.min(COVER_CARD_MAX_WIDTH, Math.max(COVER_CARD_MIN_WIDTH, Math.round(value)));
 }

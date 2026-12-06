@@ -1,8 +1,20 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 6 dicembre 2026 (versione 3.4.2).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 6 dicembre 2026 (versione 3.5.0).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.5.0]
+
+La card Pulsante ora gestisce anche gli interruttori, e le card strette non tagliano più il nome.
+
+### Novità
+
+- **Card Pulsante: interruttori**: oltre a script, pulsanti e scene, la card Pulsante accetta gli interruttori (`switch.*`), per esempio un «Apri portone». Al tocco l'interruttore viene acceso; se è a impulso, torna spento da solo. Gli interruttori compaiono anche nell'elenco delle entità della card Pulsante.
+
+### Miglioramenti
+
+- **Card Pulsante e Persona strette**: le card orizzontali più strette di 180 px usano margini interni più piccoli, così nomi lunghi come «Buongiorno» o «Buonanotte» entrano interi e si possono mettere tre card per riga. Le card più larghe e quelle quadrate restano come prima.
 
 ## [3.4.2]
 
