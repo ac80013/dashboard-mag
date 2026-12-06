@@ -1,0 +1,324 @@
+# Changelog
+
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 4 dicembre 2026 (versione 3.3.4).
+
+La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.3.4]
+
+La stack con meteo, calendario e rifiuti ora si può toccare: si apre una scheda con gli altri giorni.
+
+### Novità
+
+- **Stack: tocco sulla card**: toccando la card visibile nella stack (la rotazione si ferma finché la scheda è aperta) si apre una scheda dal basso, che si chiude con la freccia, toccando fuori o con Esc. Lo swipe per cambiare card e la pressione lunga per modificare funzionano come prima.
+  - **Meteo**: le previsioni orarie e dei giorni della settimana (la stessa scheda del meteo da solo).
+  - **Calendario**: il mese, con i giorni che hanno eventi segnati; toccando un giorno compaiono i suoi appuntamenti (dei calendari scelti in Impostazioni → Calendario). Toccando il nome del mese si torna a oggi.
+  - **Rifiuti**: i prossimi 7 giorni con le raccolte di ogni giorno. Il sensore testuale («Oggi: Umido», «Domani: Plastica») conosce solo oggi e domani: gli altri giorni si ricavano dalle raccolte che ha già annunciato (storico di Home Assistant, ultime 4 settimane) e la scheda lo scrive. Con i sensori che danno le date (una per frazione) si vedono le prossime raccolte con la loro data.
+- Nessuna modifica alla card delle Plance né alla plancia: la scheda è tutta nell'app.
+
+### Note
+
+- Il tocco non si apre in modifica e nemmeno sui pulsanti dentro la card.
+- Le card musica, luci e le altre nella stack restano come prima.
+
+## [3.3.3]
+
+Per il tablet con l'app Companion di Home Assistant: lo schermo intero non taglia più la dashboard e la barra in alto (orologio e matita) è sottile.
+
+### Correzioni
+
+- **Barra di Home Assistant che restava sul tablet**: la 3.3.2 la nascondeva solo nel pannello dell'add-on aperto dal menu laterale, non nella plancia con la card Dashboard MAG, che è quella che apre il tablet. Ora sparisce anche lì (dentro l'app Companion, o dove l'hai scelto nelle Impostazioni) e la dashboard sale a occupare il suo posto.
+- **Fondo della dashboard sotto lo schermo**: il riquadro della card era alto «tutto lo schermo meno la barra» senza contare la barra di stato e la barra di navigazione di Android, che l'app Companion lascia libere sopra e sotto la pagina: il fondo finiva sotto lo schermo. Ora l'altezza le tiene da conto, con la barra visibile o nascosta, e vale anche per la card già pubblicata.
+- **Schermo intero tagliato**: a schermo intero la misura dello schermo si rimisura quando lo schermo intero cambia (anche se Android non manda «resize», e di nuovo dopo un istante, quando la finestra si è assestata), non supera mai la misura dello schermo vero (l'app Android a volte dà al riquadro una finestra più alta) e, se le barre di Android restano sopra lo schermo intero, la tela parte dopo la barra di stato e finisce prima di quella di navigazione. Fuori dallo schermo intero in Home Assistant, e con la pagina aperta da sola, la misura è quella di prima.
+
+### Novità
+
+- **Barra in alto sottile**: la barra con l'orologio, la temperatura e la matita di modifica è meno alta e la sfumatura sotto è corta (il vetro resta). Lo spazio riservato sotto la barra non cambia: le card, anche quelle messe in automatico, restano dove erano.
+- **Misure dello schermo nel registro**: dentro Home Assistant l'app manda al registro dell'add-on, dopo l'avvio e a ogni cambio di schermo intero, una riga `[screen-diag]` con le misure della finestra, dello schermo e delle barre di Android (solo numeri). Serve a capire cosa vede il tablet se qualcosa non torna.
+
+### Note
+
+- La card delle Plance non va aggiornata e la plancia non va ripubblicata: il correttivo dell'altezza lo applica l'app dal riquadro.
+
+## [3.3.2]
+
+Per il tablet con l'app Companion di Home Assistant: la barra in alto non ruba più spazio, lo schermo intero torna da solo e la dashboard riempie lo schermo fino in fondo.
+
+### Novità
+
+- **Barra di Home Assistant nascosta nell'app**: dentro l'app Companion (e in qualsiasi pannello di Home Assistant) la barra con il titolo e il pulsante del menu sparisce e la dashboard sale a occupare il suo posto. Resta nascosta anche quando esci dall'app e rientri. In **Impostazioni → Interazione e tablet** c'è l'interruttore «Barra di Home Assistant» (compare solo dentro Home Assistant) e il pulsante «Apri menu di Home Assistant» per tornare alle altre pagine. Si può scegliere anche dal link con `?habar=hide`, `?habar=show` o `?habar=auto` (auto: nascosta solo nell'app Companion).
+- **Schermo intero che torna**: quando esci dall'app e rientri, Android toglie lo schermo intero da solo; ora la dashboard lo rimette al primo tocco, senza passare dalle Impostazioni. Se invece lo tolgono dal pulsante o dal gesto del tablet, resta tolto.
+- **La tela segue l'altezza del tablet**: sul tablet (schermo a tocco, oppure app Companion), quando entri in modifica e la tela è più bassa dello schermo, si allunga in basso fino al bordo, entro le proporzioni 4:3. Prima restava un vuoto sotto e non si potevano mettere card oltre un certo punto. Le card restano alla stessa distanza dall'alto: si spostano solo i riferimenti dal basso. La nuova misura si salva sul server insieme alle posizioni e gli altri schermi la adottano da soli. Le card che non entravano trovano posto nello spazio nuovo.
+
+### Correzioni
+
+- **Riga sotto l'intestazione sul tablet**: con la tela ridotta (ad esempio al 93%) il browser arrotonda le misure e un'intestazione che finisce proprio su un multiplo di 16 px faceva scendere la riga di altri 16 px, e con lei le card automatiche, rispetto allo schermo che aveva creato la disposizione. Ora la misura è arrotondata al centesimo di pixel e la riga è la stessa su tutti gli schermi.
+
+### Note
+
+- Il mouse e la finestra di un computer non allungano la tela: lo fa solo un tablet o telefono (schermo a tocco, oppure app Companion) mentre sei in modifica. La tela non si accorcia mai, nemmeno se lo schermo diventa più basso (barra di Home Assistant che ricompare, tastiera).
+- Dopo una modifica fatta dal tablet la tela diventa più alta per tutti. Sugli schermi con proporzioni più larghe (monitor 16:9) la dashboard si vede un po' più piccola, con due fasce vuote ai lati.
+
+## [3.3.1]
+
+### Novità
+
+- **Stessa tela in tutte le pagine**: nella 3.3.0 solo la dashboard stava nella tela di misura fissa. Le altre pagine (Stanze, Musica, Personalizza, Impostazioni, Energia, Calendario, Famiglia, Aspirapolvere) avevano barra laterale e intestazione di una grandezza diversa, e passando da una pagina all'altra la barra cambiava misura. Ora la tela avvolge tutta l'app: barra, intestazione e pagine hanno la stessa posizione e la stessa proporzione ovunque, su qualsiasi schermo.
+- **Primo disegno già a misura**: se il dispositivo ricorda già la tela, la pagina resta nascosta finché non è pronta e compare subito alla grandezza giusta, senza il salto da piccolo a grande (dopo 3 secondi compare comunque).
+
+### Correzioni
+
+- **Pagina Energia**: la casa e gli spazi venivano calcolati sulla finestra del browser e non sulla tela, e su certi schermi la casa risultava troppo grande. Ora seguono la tela.
+- **Finestre e pannelli alti** (notizie, calendario, aspirapolvere, elenchi, finestre della dashboard): l'altezza massima era calcolata sullo schermo e, con la tela ingrandita, potevano risultare più alti della tela. Ora seguono l'altezza della tela.
+
+### Note
+
+- **Telefono in orizzontale**: la dashboard resta una copia ridotta, ma le altre pagine restano a misura normale, perché sotto il 60% di ingrandimento sarebbero troppo piccole per leggere.
+- Telefono in verticale e schermi stretti: nessun cambiamento.
+
+## [3.3.0]
+
+### Novità
+
+- **Dashboard uguale su ogni schermo**: header, barra laterale e card stanno in una «tela» di misura fissa che si ingrandisce o si rimpicciolisce in proporzione allo schermo. Su tablet, monitor, un account con la barra di Home Assistant e uno senza, la disposizione è identica: cambia solo la grandezza di tutto. Se le proporzioni dello schermo sono diverse restano delle fasce vuote ai lati (o sotto), mai card tagliate o spostate.
+- **Una sola disposizione, sul server**: la disposizione delle card è unica per dashboard e uguale per tutti i dispositivi e gli account. In modifica si salva da sola; gli altri dispositivi la adottano da soli (all'apertura, quando ci torni e ogni 30 secondi) senza ricaricare la pagina. Il telefono in verticale continua a ricavare la sua dalla stessa disposizione e non la modifica.
+- Trascinare e ridimensionare le card funziona alla stessa maniera a qualsiasi ingrandimento.
+
+### Tolto
+
+- «Salva la disposizione di questo dispositivo», «Copia da un altro dispositivo» e il nome del dispositivo: non servono più. Resta un solo pulsante, «Ripristina disposizione», che la cancella per tutti e le card si risistemano da sole (lo schermo da cui lo premi diventa il riferimento).
+- Gli avvisi «alcune card sono state nascoste / sotto lo schermo».
+
+## [3.2.10]
+
+- Home Assistant 2026.12 ha chiuso il comando `supervisor/api` agli utenti non amministratori: la card delle Plance dava «WS: unauthorized | REST: HTTP 401». Ora usa `supervisor/ingress/session` e `supervisor/ingress/validate_session` con il nome dell'add-on (`local_dashboard_mag`, scritto anche nella card al momento della pubblicazione); resta la via di prima per le versioni più vecchie.
+- Disposizione condivisa: se sul server non ce n'è ancora una (dashboard sistemata prima della 3.2.8), la prima che apre la dashboard con le card già posizionate la rende quella di tutti; gli altri account e dispositivi la adottano da soli.
+
+## [3.2.9]
+
+### Novità
+
+- **Disposizione sempre allineata**: mentre sposti o ridimensioni le card in modifica, la disposizione si salva da sola sul server (non serve premere «Fatto»). Gli altri dispositivi la adottano da soli all'apertura, quando ci torni sopra e ogni 30 secondi, e poi restano così.
+- **Immagini card**: la sfumatura bianca a sinistra torna a metà come nella 3.2.6.
+
+## [3.2.8]
+
+### Novità
+
+- **Disposizione delle card condivisa**: quando esci dalla modifica, la disposizione (posizioni e dimensioni delle card) si salva sul server come disposizione della dashboard. Ogni altro dispositivo o browser la adotta da solo al prossimo caricamento e poi resta così finché non la modifichi tu. Non serve più copiarla a mano da un dispositivo all'altro (restano «Salva», «Copia» e «Ripristina disposizione» in Impostazioni → Interazione e tablet).
+
+## [3.2.7]
+
+### Novità
+
+- **Scelta della foto dalla libreria su qualsiasi card**: in Aspetto → «Immagine della libreria» ci sono le anteprime di tutte le foto (striscia LED, lampadario, piantana, tapparella, porta, garage, termostato, scene…). Si tocca la foto e la card la usa, cambiando da sola con lo stato. Vale per ogni tipo di card, non solo luci, tapparelle, pulsanti e termostati.
+
+### Correzioni
+
+- La scelta manuale della foto non veniva salvata sulle card luce, tapparella e pulsante: ora sì.
+
+## [3.2.6]
+
+### Correzioni
+
+- **Immagini card**: la sfumatura bianca a sinistra della foto è più piccola; il nome resta leggibile grazie a un leggero alone.
+- **Immagini card**: nelle card quadrate basse la scritta usciva sotto il riquadro; ora il riquadro segue il contenuto e la scritta resta dentro.
+- Le card chiamate «Entrata» ora usano l'immagine dell'ingresso.
+- Se una card ha un suo vecchio sfondo ma esiste l'immagine della libreria, vince la libreria (per tenere il vecchio sfondo: Aspetto → Immagine della libreria → «Nessuna»).
+
+## [3.2.5]
+
+### Correzioni
+
+- **Immagini card**: la foto occupa più spazio nella card (meno parte bianca) e c'è un velo chiaro a sinistra, così il nome resta leggibile anche sulle foto scure.
+
+## [3.2.4]
+
+### Novità
+
+- **Immagini card incluse per tutti i tipi**: l'add-on porta già le foto per striscia LED, lampadario, lampada, piantana, tapparella, porta, garage, termostato (spento/caldo/freddo) e le scene (ingresso, uscita, riposino, buongiorno, buonanotte, pulizie), acceso/spento. Si cambiano da sole con lo stato; non serve caricare nulla.
+
+## [3.2.3]
+
+### Novità
+
+- **Immagini card già incluse**: l'add-on porta con sé le immagini (cartella `public/card-art-default`, senza sfondo): non serve più caricarle per ogni cliente. Ora c'è la striscia LED (acceso/spento); le altre si aggiungono allo stesso modo. Quelle caricate in Impostazioni → Immagini card sostituiscono quelle incluse.
+
+## [3.2.2]
+
+### Correzioni
+
+- **Calendario nello smart stack**: ora mostra solo la data (come la card singola) invece degli appuntamenti. Nelle opzioni della card dentro lo stack si può scegliere «Data» o «Appuntamenti», con ora e prossimo evento.
+- **Immagini card**: il caricamento dava «permission denied, mkdir /media/card-art». Ora le immagini si salvano in `/data/card-art` (cartella dell'add-on, conservata negli aggiornamenti).
+
+## [3.2.1]
+
+### Novità
+
+- **Disposizione delle card per dispositivo** (Impostazioni → Interazione e tablet → «Disposizione delle card»): le posizioni delle card restano salvate in ogni dispositivo, perché ogni schermo ha una misura diversa. Ora puoi salvare la disposizione di un dispositivo sul server (si salva da sola quando esci dalla modifica) e copiarla su un altro con «Copia qui». «Ripristina disposizione» cancella le posizioni salvate su quel dispositivo e le card si rimettono a posto da sole.
+- **Smart stack**: ora accetta anche le card Tapparella, Pulsante e Riscaldamento (oltre a quelle di prima).
+
+## [3.2.0]
+
+### Novità
+
+- **Immagini card** (Impostazioni → Immagini card): una libreria con un'immagine per ogni tipo di card e per ogni stato. Luci (generica, striscia LED, lampadario, piantana, lampada) accese/spente; tapparelle, porte e garage aperti/chiusi; termostati spento/caldo/freddo; scene (ingresso, uscita, riposino, buongiorno, buonanotte, pulizie) attive/inattive. Le carichi una volta sola e tutte le card dello stesso tipo le usano da sole, cambiando con lo stato. Le card si riconoscono dal tipo e dal nome (es. «Striscia LED cucina», «Tapparella sala», «Buonanotte»); nelle opzioni della card (Aspetto) si può scegliere a mano il tipo o spegnere l'immagine. Una card con un suo sfondo usa quello.
+- I file stanno nella cartella `card-art` dentro `media` (si possono anche copiare a mano, con nomi come `striscia-on.png`, `tapparella-chiusa.png`, `termostato-caldo.png`).
+
+## [3.1.9]
+
+### Novità
+
+- **Card Riscaldamento, sensore di temperatura per zona**: nelle impostazioni della card, sotto ogni zona, scegli il sensore di temperatura della stanza. Serve per valvole, interruttori e pavimenti che non comunicano la temperatura. Con «automatico» resta la temperatura della zona, se c'è.
+
+## [3.1.8]
+
+### Novità
+
+- **Card Riscaldamento**: su ogni zona si vede la temperatura reale della stanza (in grande, a destra di acceso/spento), anche con «mostra stato» disattivato. Sotto resta la temperatura impostata.
+
+## [3.1.7]
+
+### Corretto
+
+- **Musica, gruppi di altoparlanti**: il tasto «Gruppo» nel selettore altoparlanti ora usa direttamente Music Assistant (come nella sua app) invece di dipendere dalle entità di Home Assistant, quindi compare e funziona per tutti gli altoparlanti. Tocchi un altoparlante per controllarlo, «Gruppo» lo aggiunge a quello attivo, «Raggruppati» lo toglie. Se Music Assistant rifiuta il comando, prova ancora con Home Assistant e mostra l'errore se fallisce anche quello.
+
+## [3.1.6]
+
+### Novità
+
+- **Pagina «Personalizza»** (tasto con la tavolozza nella barra, accanto a Home, Stanze e Musica): raccoglie la Personalizzazione (tema chiaro/scuro/sistema, colore, stile delle card, sfondo anche separato per chiaro e scuro) e tutto il Salvaschermo, che spariscono dalle Impostazioni. Funziona anche con la modalità cliente (PIN) e la modalità tablet, senza entrare nelle Impostazioni: le altre modifiche restano bloccate dal PIN.
+- **Sfondo con immagine**: nel tema chiaro il velo bianco sopra l'immagine passa dall'85% al 50%, come il velo scuro, così l'immagine si vede con la stessa nitidezza nei due temi.
+- **Card Riscaldamento**: un solo strato di vetro, uguale alle altre card.
+
+## [3.1.5]
+
+### Novità
+
+- **Card «Riscaldamento»**: una sola card con tutte le zone (riscaldamento a pavimento e termosifoni). Ogni zona ha un disegno animato e mostra se è accesa, in attesa, spenta o non disponibile, con temperatura attuale e impostata. In alto un riepilogo «X di Y accesi». Funziona con termostati, interruttori, valvole e sensori on/off. Gli split restano alla card Clima. Si aggiunge da «Aggiungi tessera». Nelle impostazioni scegli la grandezza delle zone (piccola, media, grande), se mostrare o nascondere stato e temperature, e la larghezza della card; l'altezza si adatta da sola.
+
+
+## [3.1.4]
+
+### Correzioni
+
+- **Modalità tablet**: se il pulsante Impostazioni è nascosto, 5 tocchi veloci sull'orologio in alto aprono le Impostazioni (con la modalità cliente attiva si chiede il PIN).
+
+## [3.1.2]
+
+### Correzioni
+
+- La card delle Plance si aggiorna da sola: l'indirizzo della risorsa cambia quando cambia la card, così Home Assistant non usa più la copia vecchia in cache.
+
+## [3.1.1]
+
+### Correzioni
+
+- La card delle Plance chiede la sessione a Home Assistant come fa il pannello (WebSocket), con la via REST di riserva, e in caso di errore ne mostra il motivo.
+
+## [3.1.0]
+
+### Novità
+
+- **Pubblica in Plance**: in Impostazioni → Informazioni, ogni dashboard ha il pulsante **Pubblica in Plance**. L'add-on crea da solo una plancia di Home Assistant (a tutto schermo) che mostra quella dashboard. Imposti la plancia come predefinita (Impostazioni → Plance → ⋮ → Imposta come predefinita) e l'app Home Assistant di telefono e tablet parte direttamente da lì. **Aggiorna** rifà la plancia, **Rimuovi** la toglie.
+- Per funzionare l'add-on include una piccola card (`dashboard-mag-card`) che chiede a Home Assistant la sessione Ingress e la rinnova ogni minuto. Non serve HACS: all'avvio viene copiata in `www` e registrata come risorsa.
+- Richiede una riga nel `config.yaml` dell'add-on: `- homeassistant_config:rw` sotto `map:`.
+
+## [3.0.1]
+
+### Cambiato
+
+- **Schermo intero**: il pulsante non è più nella barra di navigazione. Si trova solo in Impostazioni → Interazione e tablet, quindi con la modalità cliente attiva serve il PIN per attivarlo e per uscirne dal pulsante (restano validi i gesti del tablet).
+
+## [3.0.0]
+
+### Novità
+
+- **Modalità cliente con PIN, sul server**: scegli un PIN in Impostazioni → Interazione e tablet. Con il PIN attivo, Impostazioni e modifica di dashboard, stanze, Energia e famiglia chiedono il PIN **su tutti i dispositivi**, e il server rifiuta qualsiasi modifica alla configurazione senza sblocco (non basta più `?kiosk=off` né cancellare i dati del browser). Dopo lo sblocco il dispositivo resta aperto 2 ore o fino a che premi il lucchetto nella barra. Luci, tapparelle, musica e le altre card funzionano normalmente. Sostituisce il vecchio codice salvato nel browser.
+- **Schermo intero**: pulsante nella barra che nasconde la barra superiore di Home Assistant (dove il browser lo consente).
+- **Esporta e importa**: in Impostazioni → Informazioni, un file con dashboard, stanze, pagina Energia e piantina 3D, da ripristinare anche su un'altra installazione.
+- **Piantina 3D in qualità bassa** (per dispositivo): toglie ombre e bordi levigati per i tablet lenti. Anche con `?quality3d=low`.
+- **Telefono**: su schermi stretti la barra di navigazione va in basso in automatico (si può cambiare nelle impostazioni).
+- La versione mostrata in Informazioni è ora quella corretta.
+
+### Pulizia
+
+- Tolte pagine di prova e segnaposto (`/dev`, `/devices`, `/reports`), circa 340 testi inutilizzati, il vecchio codice di modifica salvato nel browser e file di documentazione e rilascio del progetto originale.
+- Documentazione aggiornata: modalità cliente, schermo intero, esportazione, backup di Home Assistant.
+
+## [2.0.0]
+
+### Novità
+
+- **Piantina in vero 3D (WebGL)**: luci e ombre reali, materiali (parquet, piastrelle, prato, vetro), pareti che si abbassano dal lato da cui guardi, finestre che si illuminano, tapparelle visibili sulle finestre. Se il dispositivo non supporta WebGL si usa il disegno isometrico semplice.
+- **Mobili singoli**: ogni stanza ha i suoi mobili (divano, TV, letto, armadio, cucina, vasca, auto, alberi, laghetto... 31 tipi). Da Impostazioni → Energia puoi aggiungerli, **spostarli trascinandoli**, **ruotarli di 90°**, toglierli o tornare all'arredo predefinito.
+- **Vista scelta da te**: giri la casa nell'anteprima e premi "Usa questa vista nella pagina Energia". Nella pagina Energia la piantina resta fissa; il tocco su una stanza apre la stanza o accende/spegne le luci.
+- La dimensione (40%–300%) ora avvicina o allontana la telecamera.
+- Aggiunta la libreria Three.js (serve al ricostruire l'app: viene scaricata da sola).
+
+## [1.4.0]
+
+### Novità
+
+- **Stanze ruotabili**: nell'editor della piantina, pulsante **Ruota 90°**. La stanza gira insieme ai suoi mobili; se non c'è spazio per girare il perimetro, gira solo l'arredo.
+- **Più grafica 3D**: terreno con ombra sotto la casa, porte, ombre morbide lungo le pareti, mobili con più dettagli (divano con cuscini, TV, letto con testiera e comodini, cucina con piano cottura, vasca con acqua, auto nel garage, alberi, laghetto, tavolino sul balcone, lavatrice, caldaia...). Quando una TV/lettore sta riproducendo, lo schermo si illumina.
+- In modifica compare la griglia completa, così puoi mettere le stanze dove vuoi.
+
+## [1.3.0]
+
+### Novità
+
+- **Piantina 3D migliorata**: pavimenti (parquet, prato, piastrelle), finestre, mobili in più, tapparelle che coprono la finestra in base a quante sono aperte.
+- **Ogni stanza mostra**: luci accese, consumo, temperatura, **umidità**, **clima** (riscalda / raffredda), **tapparelle** (aperte/chiuse) e **musica/TV** in riproduzione.
+- **Entità per stanza**: luci, tapparelle, media, clima, temperatura, umidità, consumo. Se colleghi un clima, temperatura e umidità vengono letti da lì.
+- **Dimensione regolabile**: da 40% a 300%, con cursore e pulsanti più/meno.
+- **Tutte le modifiche sono nelle Impostazioni → Energia** ("Piantina 3D della casa"). Nella pagina Energia la piantina è fissa e non si può modificare.
+
+## [1.2.0]
+
+### Novità
+
+- **Pagina Energia – Piantina 3D**: al posto della villa c'è una piantina isometrica a un solo piano. Aggiungi o togli le stanze da un elenco pronto (cucina, bagno, living, camera da letto, cameretta, giardino, balcone, garage, lavanderia, locale tecnico), le sposti e le ridimensioni a piacere. Ogni stanza mostra luci accese, consumo (W) e temperatura; al tocco apre la stanza. Pulsanti **Modifica** e **Piantina** nella pagina Energia.
+- **Card Rifiuti**: se lo stesso giorno ci sono due ritiri (es. Umido e Vetro e Lattine) vengono mostrati insieme.
+- **Icone nelle card**: l'icona scelta ora viene usata davvero in Pulsante, Tapparella, Luce e Persona. Nelle card che non supportano l'icona la scelta è nascosta.
+- Nome "Dashboard MAG" al posto di "Dashboard Builder" nei testi rimasti (autorizzazione Home Assistant, log di avvio).
+
+## [1.1.0]
+
+### Novità
+
+- **Sfondi per ogni card**: scegli foto, PNG, GIF animate, WebP o SVG da mettere dietro qualsiasi card (anche meteo, clima, media, ecc.), sempre in background. Si può impostare un'immagine diversa per stato (acceso / spento / aperto / a casa...). Pulsante **Aspetto** nella finestra di modifica della card.
+- **Libreria immagini**: carichi una volta le immagini e le riusi ovunque (sfondi e icone).
+- **Tutte le icone**: ogni icona Lucide (circa 1400) è disponibile in tutte le card e nelle stanze, con ricerca. Puoi usare anche una tua immagine come icona.
+- **Stanze**: il selettore icone ora mostra tutte le icone, non più solo 8.
+- **Card Rifiuti**: ridimensionabile molto più piccola (e più grande).
+- **Card Calendario**: mostra solo la data (giorno, mese, giorno della settimana) leggendo il sensore calendario; la vista con gli eventi resta disponibile.
+- **Barra di navigazione**: scegli se metterla a sinistra, a destra, in alto o in basso (Impostazioni → Interazione e tablet).
+- **Dashboard separate per tablet**: crea più dashboard (anche duplicando una esistente), scegli quale mostra ogni tablet e copia un link dedicato da aprire su un altro dispositivo. La scelta è per dispositivo.
+- **Modalità tablet**: nasconde il pulsante Impostazioni dalla barra.
+
+### Note
+
+- Aggiornare da 1.0.x richiede il normale passaggio **Aggiorna** di Home Assistant (che ricompila l'app): i dati, le card e le immagini restano.
+
+## [1.0.0]
+
+Prima versione di Dashboard MAG, basata su [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) 0.5.11 di Hidde van Brussel (GPL v3).
+
+### Modificato
+
+- Interfaccia solo in italiano: inglese e olandese rimossi, con il selettore della lingua.
+- Rimossa la password della dashboard: l'accesso passa da Home Assistant (Ingress) e la porta 3000 non serve più.
+- Add-on compilato in locale dai sorgenti (nessuna immagine precompilata).
+- Documentazione riscritta in italiano.
+
+### Aggiunto prima della 1.1.0 (senza cambio di numero di versione)
+
+- Logo e icone di MAG Smart Home (add-on e app sul tablet).
+- Card **Tapparella** (come la card Luce, per le entità `cover`), con layout «Con tasti» (cursore e Su/Stop/Giù) e «Azione al tocco»; la stessa «Azione al tocco» (accendi/spegni oppure apri i controlli) è sulla card Luce.
+- Card **Pulsante / Script** (script, pulsanti e scene).
+- **Stile delle card** (grigio o bianco), uguale per tutte.
+- Su tutte le card: dimensione regolabile, stato nascosto salvo scelta, condizioni più flessibili per le pillole e **condizioni di visibilità** per card e pillole. La card Persona ha lo stesso aspetto delle altre.
+- Card Rifiuti: legge il suo sensore («Oggi: / Domani: …»).
+- Salvaschermo: i due punti nell'orologio e la scelta del suo colore; caricamento delle foto dalle Impostazioni nella cartella `/media/screensaver` di Home Assistant; ritorno alla home all'avvio, senza più il 404.
+- Pagina Energia: frasi tradotte in italiano e immagine della casa corretta.

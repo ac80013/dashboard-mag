@@ -1,0 +1,1165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --page-bg: #f2f0fe;
+    --brand: 71 0 181;
+    --brand-muted: 131 87 190;
+    --brand-on-muted: 255 255 255;
+    --brand-nav: 181 158 216;
+    --hero-overlay: rgb(var(--brand) / 0.28);
+    --accent-yellow: #f6d25c;
+    --accent-purple: #b59ed8;
+    --accent-orange: #f2a654;
+    --card-radius: 24px;
+    /* Liquid-glass density (overridden by data-glass-density / JS applyGlassDensity) */
+    --glass-blur: 24px;
+    --glass-opacity: 0.7;
+    --glass-opacity-dark: 0.72;
+    --glass-saturation: 140%;
+    --glass-border-light: rgba(255, 255, 255, 0.6);
+    --glass-border-dark: rgba(255, 255, 255, 0.08);
+    /* Neutral glass fill — accent/theme color is for menu items, not surfaces. */
+    --glass-fill: 255 255 255;
+    /* Opaque glass for the energy pills. No backdrop-filter. */
+    --glass-strong: rgb(255 255 255 / 0.88);
+  }
+
+  .dark {
+    --page-bg: #0a0014;
+    --card-bg: rgb(24 24 28 / 0.55);
+    --glass-fill: 24 24 28;
+    --glass-strong: rgb(24 24 28 / 0.9);
+    --glass-border-light: rgba(255, 255, 255, 0.10);
+    --glass-border-dark: rgba(255, 255, 255, 0.12);
+  }
+
+  html {
+    @apply antialiased;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+  }
+
+  body {
+    @apply bg-page-light text-gray-900 dark:bg-dark-page dark:text-gray-100;
+    background-color: var(--page-bg);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    overscroll-behavior-x: none;
+    touch-action: pan-y;
+  }
+
+  body input,
+  body textarea,
+  body [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
+  /* Dropdowns: minder afgerond, kleiner lettertype (overschrijft component-classes) */
+  select {
+    border-radius: 0.375rem !important; /* rounded-md */
+    font-size: 0.75rem !important; /* text-xs */
+    line-height: 1rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  select.settings-select {
+    border-radius: 0.75rem !important;
+    font-size: 1rem !important;
+    line-height: 1.25rem;
+    min-height: 3rem;
+    padding: 0.625rem 0.875rem;
+  }
+
+  /* Opties in dropdown: kleiner lettertype, minder ruimte/afronding */
+  select option {
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0;
+  }
+}
+
+/* Side panel modal slide-in animatie */
+@keyframes slide-in-from-right {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-from-right 0.3s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+@keyframes fade-scale-in-center {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 1.25rem)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, calc(-50% + 1.75rem)) scale(1);
+  }
+}
+
+.animate-fade-scale-in-center {
+  animation: fade-scale-in-center 0.28s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+/* Tela di riferimento (ScreenStage): intestazione, barra e card stanno in una tela di misura fissa,
+   ingrandita o rimpicciolita in proporzione per stare nello schermo. Dentro la tela `fixed` e `inset-0`
+   valgono per la tela, non per lo schermo; le misure in vh/dvh della pagina seguono la tela. */
+.screen-stage {
+  position: fixed;
+  transform-origin: 0 0;
+}
+
+.screen-stage-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.screen-stage-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+[data-stage-active="true"] .min-h-screen,
+[data-stage-active="true"] .min-h-dvh {
+  min-height: 100%;
+}
+
+/* Il contenitore della pagina dentro la tela ha l'altezza della tela: le pagine a tutta altezza (h-dvh) ci si misurano. */
+[data-stage-active="true"] [data-stage-scroller] > .min-h-screen {
+  height: 100%;
+}
+
+/* Pagina già in HTML ma ancora della misura sbagliata (la tela non è ancora attiva): invisibile per un attimo. */
+html[data-stage-pending] [data-screen-stage] {
+  visibility: hidden;
+}
+
+[data-stage-active="true"] .h-screen,
+[data-stage-active="true"] .h-dvh {
+  height: 100%;
+}
+
+[data-stage-active="true"] .max-h-dvh {
+  max-height: 100%;
+}
+
+/* La barra in alto (vetro) continua nelle fasce ai lati quando lo schermo ha proporzioni diverse dalla tela:
+   il contenuto resta dentro la tela, solo il vetro arriva ai bordi dello schermo. */
+[data-stage-active="true"] [data-app-chrome] {
+  left: calc(var(--stage-bleed-x, 0px) * -1);
+  right: calc(var(--stage-bleed-x, 0px) * -1);
+  padding-left: var(--stage-bleed-x, 0px);
+  padding-right: var(--stage-bleed-x, 0px);
+}
+
+/* Con la tela accesa lo sfondo e la velatura coprono tutto lo schermo (li disegna la tela): il guscio resta trasparente. */
+[data-stage-active="true"] [data-app-shell] {
+  background: transparent !important;
+}
+
+/* Floating cards are `fixed`; pin them to the dashboard / energy board so they
+   position against the full viewport surface (not a short content column).
+   The board portal covers the viewport — empty surface must not steal sidebar/header hits.
+   Only the cards themselves are hit targets. */
+[data-dashboard-page],
+[data-energy-board] {
+  pointer-events: none;
+}
+
+[data-dashboard-page] .fixed,
+[data-energy-board] .fixed {
+  position: absolute;
+  pointer-events: auto;
+}
+
+[data-dashboard-page] .card-plot-in,
+[data-energy-board] .card-plot-in {
+  pointer-events: auto;
+}
+
+html[data-dashboard-edit] [data-dashboard-pager],
+html[data-dashboard-edit] [data-dashboard-page],
+html[data-dashboard-edit] [data-energy-board] {
+  pointer-events: none;
+}
+
+html[data-dashboard-edit] [data-dashboard-page] .fixed,
+html[data-dashboard-edit] [data-dashboard-page] .card-plot-in,
+html[data-dashboard-edit] [data-energy-board] .fixed,
+html[data-dashboard-edit] [data-energy-board] .card-plot-in {
+  pointer-events: auto;
+}
+
+/* The edit rule above sets the pager to pointer-events: none and beats the
+   pager's own pointer-events-auto. Portrait with tiles below the fold still
+   needs vertical scrolling. Landscape never sets data-portrait-scroll. */
+html[data-dashboard-edit][data-portrait-scroll] [data-dashboard-pager] {
+  pointer-events: auto;
+}
+
+/* A view-mode swipe that starts on a card has to pan the portrait scroller
+   vertically and still move between pages horizontally. Inline touch-action: none
+   on the wrappers would otherwise swallow both. Edit mode is excluded so drag
+   and resize keep working. Child sliders set their own touch-action; it is not
+   inherited. */
+html[data-portrait-scroll]:not([data-dashboard-edit]) [data-dashboard-page] .card-plot-in {
+  touch-action: pan-x pan-y !important;
+}
+
+/* Title/text cards often sit in the header band. Let taps reach the card,
+   while header controls stay clickable. The pinned pill slot is a div, not a
+   button, so it is listed here too; the hit area stays the existing 44px slot. */
+html[data-dashboard-edit] [data-app-header] {
+  pointer-events: none;
+}
+
+html[data-dashboard-edit] [data-app-header] button,
+html[data-dashboard-edit] [data-app-header] a,
+html[data-dashboard-edit] [data-app-header] input,
+html[data-dashboard-edit] [data-app-header] [role="button"],
+html[data-dashboard-edit] [data-app-header] [data-header-statpill-id] {
+  pointer-events: auto;
+}
+
+@keyframes card-plot-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.card-plot-in:not(.card-plot-played) {
+  opacity: 0;
+}
+
+html[data-dashboard-edit] .card-plot-in,
+html[data-dashboard-edit] .card-plot-in.card-plot-played {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+.card-plot-in.card-plot-played:not(.card-plot-instant) {
+  animation: card-plot-in 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--card-plot-i, 0) * 55ms);
+}
+
+.card-plot-in.card-plot-instant {
+  animation: none !important;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-plot-in,
+  .card-plot-in.card-plot-played {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes settings-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-panel-enter {
+  animation: settings-panel-in 0.22s ease-out;
+}
+
+/* Muziekbar: slide-up + fade bij openen */
+@keyframes music-bar-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.animate-music-bar-in {
+  animation: music-bar-in 0.35s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+/* Verberg scrollbalk maar behoud scroll (o.a. climate card temperatuurrij) */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Muziekpagina: manipulation = geen 300ms delay, geen pan-restrictie (tablet kan overal verticaal scrollen) */
+.music-page-content {
+  touch-action: manipulation;
+}
+
+/* Muziekpagina content: tekst en iconen wit, behalve elementen met witte/accent-achtergrond */
+.music-content-area {
+  color: white;
+}
+.music-content-area [class*="bg-white/80"],
+.music-content-area [class*="bg-white/90"],
+.music-content-area .bg-accent-yellow,
+.music-content-area .bg-accent-green,
+.music-content-area .bg-white {
+  color: rgb(17 24 39);
+}
+.music-content-area [class*="bg-red-"] {
+  color: inherit;
+}
+
+/* Muziek-carousels: pan-x pan-y = horizontale vegen scrollen de carousel, verticale vegen scrollen de pagina.
+   Geen Tailwind touch-pan-x hier — die overschrijft pan-y en blokkeert scrollen op tegels. */
+.music-h-scroll {
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  overscroll-behavior-y: auto;
+}
+
+@layer utilities {
+  .glass-card {
+    @apply rounded-card shadow-glass;
+    background: rgba(255, 255, 255, var(--glass-opacity));
+    border: 1px solid var(--glass-border-light);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+
+  .dark .glass-card {
+    background: rgb(var(--glass-fill) / calc(0.40 + 0.38 * var(--glass-opacity-dark)));
+    border-color: var(--glass-border-dark);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Shared fill that follows Personalization glass density (blur + opacity). */
+  .glass-surface {
+    background: rgba(255, 255, 255, var(--glass-opacity));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+
+  .dark .glass-surface {
+    background: rgb(var(--glass-fill) / calc(0.40 + 0.38 * var(--glass-opacity-dark)));
+  }
+
+  /*
+   * Remap frosted card chrome (Tailwind backdrop-blur-xl / 2xl) to the global
+   * liquid-glass density vars on every board — not only dashboard/energy.
+   * Leaves backdrop-blur-sm/md alone (resize handles, tiny chrome).
+   */
+  :is([class*="backdrop-blur-xl"], [class*="backdrop-blur-2xl"]):not(.sidebar-glass):not(.header-chrome-glass):not(.header-chrome-glass-over-media) {
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  }
+
+  /* Same :not() chain as the remap above, so this rule out-ranks it (0,5,1 vs 0,4,0). */
+  html[data-glass-density="off"] :is([class*="backdrop-blur-xl"], [class*="backdrop-blur-2xl"]):not(.sidebar-glass):not(.header-chrome-glass):not(.header-chrome-glass-over-media),
+  html[data-glass-density="off"] .glass-card,
+  html[data-glass-density="off"] .glass-surface,
+  html[data-glass-density="off"] .sidebar-glass,
+  html[data-glass-density="off"] .header-chrome-glass,
+  html[data-glass-density="off"] .header-chrome-glass-over-media {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Floating nav rail: solid, no blur (same surface as settings, bell panel, page pill) */
+  .sidebar-glass {
+    background: #ffffff;
+    border: 1px solid rgba(17, 24, 39, 0.08);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .dark .sidebar-glass {
+    background: #1b1a21;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .sidebar-item:focus {
+    outline: none;
+  }
+
+  .sidebar-item:focus-visible {
+    outline: 2px solid #111827;
+    outline-offset: 2px;
+  }
+
+  .dark .sidebar-item:focus-visible {
+    outline-color: #f3f4f6;
+  }
+
+  /*
+   * Top chrome: a slim bar + a very short soft fade below.
+   * --header-fade is visual only (padding); spacer measures header/subheader
+   * content so the fade does not push page content down.
+   */
+  [data-app-chrome] {
+    /* Visual dissolve only — spacer measures header rows, not this pad */
+    --header-fade: 0.5rem;
+    --header-blur: calc(var(--glass-blur) * 1.4 + 14px);
+    pointer-events: none;
+    transition:
+      background 180ms ease,
+      box-shadow 180ms ease,
+      -webkit-backdrop-filter 180ms ease,
+      backdrop-filter 180ms ease;
+  }
+
+  [data-app-chrome] [data-app-header],
+  [data-app-chrome] [data-app-subheader] {
+    pointer-events: auto;
+  }
+
+  .header-chrome-glass,
+  .header-chrome-glass-over-media {
+    /* Short dissolve under the bar — not a second full-height slab */
+    padding-bottom: var(--header-fade);
+    border: none;
+    border-bottom: none;
+    box-shadow: none;
+    outline: none;
+    overflow: hidden;
+    transform: translateZ(0);
+    will-change: backdrop-filter;
+    -webkit-backdrop-filter: blur(var(--header-blur)) saturate(var(--glass-saturation));
+    backdrop-filter: blur(var(--header-blur)) saturate(var(--glass-saturation));
+    /* The slim bar stays solid; only its last edge dissolves into the page */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 62%,
+      rgb(0 0 0 / 0.55) 82%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 62%,
+      rgb(0 0 0 / 0.55) 82%,
+      transparent 100%
+    );
+  }
+
+  .header-chrome-glass {
+    background: rgb(255 255 255 / calc(var(--glass-opacity) * 0.78));
+  }
+
+  .dark .header-chrome-glass {
+    background: rgb(12 8 22 / calc(0.38 + 0.34 * var(--glass-opacity-dark)));
+  }
+
+  .header-chrome-glass-over-media {
+    background: rgb(8 6 16 / calc(0.34 + 0.28 * var(--glass-opacity-dark)));
+  }
+
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header-chrome-glass {
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .dark .header-chrome-glass {
+      background: rgba(12, 8, 22, 0.92);
+    }
+
+    .header-chrome-glass-over-media {
+      background: rgba(8, 6, 16, 0.88);
+    }
+  }
+}
+
+/* Vacuum card: icoon “stofzuigen” wanneer actief */
+@keyframes vacuum-move {
+  0%, 100% { transform: translateX(0) translateY(0); }
+  25% { transform: translateX(4px) translateY(-2px); }
+  50% { transform: translateX(-2px) translateY(2px); }
+  75% { transform: translateX(2px) translateY(-1px); }
+}
+.animate-vacuum {
+  animation: vacuum-move 1.4s ease-in-out infinite;
+}
+
+@keyframes media-wave {
+  from { transform: scaleY(0.4); }
+  to { transform: scaleY(1); }
+}
+
+/* Floating cards in edit mode: subtle wiggle to show they're draggable */
+@keyframes edit-wiggle {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-1.5px) rotate(-0.4deg); }
+  75% { transform: translateX(1.5px) rotate(0.4deg); }
+}
+.animate-edit-wiggle {
+  animation: edit-wiggle 1.1s ease-in-out infinite;
+}
+
+/* Energy Monitor: pulsen stromen van pill naar dak */
+@keyframes energy-pulse-down {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -24; }
+}
+.animate-energy-pulse-down {
+  stroke-dasharray: 6 18;
+  animation: energy-pulse-down 1.5s linear infinite;
+}
+
+/* Energy Monitor: pulsen stromen van dak terug naar pill */
+@keyframes energy-pulse-up {
+  0% { stroke-dashoffset: -24; }
+  100% { stroke-dashoffset: 0; }
+}
+.animate-energy-pulse-up {
+  stroke-dasharray: 6 18;
+  animation: energy-pulse-up 1.5s linear infinite;
+}
+
+/* Room under the in-flow dashboard grid while editing, matching the edit bar
+   (1.75rem) plus the home-indicator inset, so a bottom row can scroll clear. */
+html[data-dashboard-edit] .dashboard-grid-edit {
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Dashboard grid: same spacing horizontal and vertical (controlled by margin prop) */
+.react-grid-layout .react-grid-item {
+  margin: 0 !important;
+  padding: 0;
+}
+
+/* iPad/iOS: betere touch-drag voor kaarten in edit mode */
+.grid-edit-touch .react-grid-layout {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.grid-edit-touch .react-grid-item .tile-drag-handle {
+  touch-action: none !important;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+  /* Min. 44px touch target (Apple HIG) voor betere touch op iPad */
+  min-height: 44px;
+  min-width: 44px;
+}
+.grid-edit-touch .react-grid-item.react-draggable-dragging,
+.grid-edit-touch .react-grid-item.react-draggable-dragging * {
+  touch-action: none !important;
+}
+.grid-edit-touch .tile-drag-handle:active {
+  cursor: grabbing;
+}
+
+/* Content-afbeeldingen (radio-cover, football-logos): wit en kleuren behouden in dark mode */
+.image-theme-fixed {
+  color-scheme: light !important;
+  isolation: isolate;
+}
+.image-theme-fixed img,
+.image-theme-fixed svg {
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+  forced-color-adjust: none !important;
+  -webkit-forced-color-adjust: none !important;
+}
+/* Football-logos: wit blijft wit in dark mode (geen invert of tint) */
+.dark .image-theme-fixed img,
+.dark .image-theme-fixed svg {
+  filter: none !important;
+  -webkit-filter: none !important;
+  opacity: 1 !important;
+}
+
+/* Settings: flat page, no backdrop blur (weak GPUs). Layout switches at lg. */
+.settings-page-bg {
+  background: #f4f3f8;
+}
+
+.dark .settings-page-bg,
+.dark .dark\:bg-dark-page.settings-page-bg {
+  background-color: #0e0c13;
+}
+
+html.dark:has(.settings-page-bg),
+html.dark:has(.settings-page-bg) body {
+  --page-bg: #0e0c13;
+  background-color: #0e0c13;
+}
+
+/* Dark primary action. Default accent muted is #8357be with white text. */
+.dark .settings-primary {
+  background-color: rgb(var(--brand-muted));
+  color: rgb(var(--brand-on-muted));
+}
+
+.dark .settings-nav-bar {
+  background-color: rgb(var(--brand-nav));
+}
+
+.dark .settings-primary:disabled {
+  opacity: 1;
+  background-color: rgb(var(--brand-muted) / 0.4);
+  color: #c7c2cf;
+  box-shadow: inset 0 0 0 1px rgb(var(--brand-muted));
+}
+
+.settings-page-bg .header-chrome-glass,
+.settings-page-bg .header-chrome-glass-over-media {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  padding-bottom: 0;
+  background: #f4f3f8;
+}
+
+.dark .settings-page-bg .header-chrome-glass,
+.dark .settings-page-bg .header-chrome-glass-over-media {
+  background: #0e0c13;
+}
+
+.settings-page-bg .sidebar-glass {
+  box-shadow: none;
+}
+
+.settings-page-bg :focus-visible {
+  outline: 2px solid #111827;
+  outline-offset: 2px;
+}
+
+.dark .settings-page-bg :focus-visible {
+  outline-color: #f3f4f6;
+}
+
+.settings-list {
+  display: block;
+  padding: 4px 4px 28px;
+}
+
+.settings-body {
+  display: none;
+}
+
+.settings-root[data-portrait-detail="true"] .settings-list {
+  display: none;
+}
+
+.settings-root[data-portrait-detail="true"] .settings-body {
+  display: block;
+  max-width: 712px;
+  height: auto;
+  overflow: auto;
+  padding: 4px 4px 32px;
+}
+
+.settings-root[data-portrait-detail="true"] .settings-nav {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .settings-list {
+    display: none;
+  }
+
+  .settings-body,
+  .settings-root[data-portrait-detail="true"] .settings-body {
+    display: grid;
+    grid-template-columns: 292px minmax(0, 1fr);
+    gap: 28px;
+    max-width: 1160px;
+    height: 100%;
+    overflow: hidden;
+    padding: 4px 8px 24px;
+  }
+
+  .settings-root[data-portrait-detail="true"] .settings-nav,
+  .settings-nav {
+    display: block;
+  }
+
+  .settings-detail {
+    min-height: 0;
+    overflow: auto;
+  }
+}
+
+/* Glow around a tile that was just added. The tile itself is not restyled. */
+.tile-added-highlight {
+  pointer-events: none;
+  border-radius: 22px;
+  box-shadow: 0 0 0 3px #4700b5, 0 0 0 9px rgba(71, 0, 181, 0.16);
+}
+
+.dark .tile-added-highlight {
+  box-shadow: 0 0 0 3px #8357be, 0 0 0 9px rgba(131, 87, 190, 0.25);
+}
+
+/*
+ * 44px touch target for the ⋮ in tiles, without changing the icon, its look or the layout.
+ * In the components layer so Tailwind's `absolute` on an already positioned ⋮ still wins.
+ */
+@layer components {
+  .tile-kebab-hit {
+    position: relative;
+  }
+
+  .tile-kebab-hit::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    /* Content box stays 44px. Padding puts ±22px inside the hit square:
+       elementFromPoint on the exact edge of a 44px square falls outside it.
+       No fill, so the control stays invisible and the same size. */
+    box-sizing: content-box;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    padding: 4px;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Edit wiggle uses transform, which traps the ⋮ (z-10) under the next pill and
+   the add-tile button. Wiggle the pill face and the ⋮ on their own so the ⋮
+   stacks above those neighbours. At rest both keyframes are identity. */
+html[data-dashboard-edit] [data-header-statpill-id] > .animate-edit-wiggle {
+  animation: none;
+}
+
+html[data-dashboard-edit] [data-header-statpill-id] > .animate-edit-wiggle > div > :not(.tile-kebab-hit),
+html[data-dashboard-edit] [data-header-statpill-id] .tile-kebab-hit {
+  animation: edit-wiggle 1.1s ease-in-out infinite;
+}
+
+/* The header ⋮ center sits 20.5px under the screen edge, so 22px above that
+   center is outside the viewport. 4px of extra padding below drops the
+   border-box center by 2px without moving the painted disk (::before). */
+html[data-dashboard-edit] [data-header-statpill-id] .tile-kebab-hit {
+  padding-bottom: 8px;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+html[data-dashboard-edit] [data-header-statpill-id] .tile-kebab-hit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background-color: rgb(255 255 255 / 0.9);
+  box-shadow:
+    rgb(255 255 255) 0 0 0 0,
+    rgb(0 0 0 / 0.05) 0 0 0 1px,
+    rgb(0 0 0 / 0.05) 0 1px 2px 0;
+  pointer-events: none;
+}
+
+html.dark[data-dashboard-edit] [data-header-statpill-id] .tile-kebab-hit::before {
+  background-color: rgb(24 24 27);
+  box-shadow:
+    rgb(255 255 255) 0 0 0 0,
+    rgb(255 255 255 / 0.1) 0 0 0 1px,
+    rgb(0 0 0 / 0.05) 0 1px 2px 0;
+}
+
+/* The edit-mode disk is an absolute ::before, which paints over a static svg.
+   Relative puts the icon back on top. No offset, so the glyph and the 44px
+   hit zone stay where they are. */
+[data-header-statpill-id] .tile-kebab-hit > svg {
+  position: relative;
+}
+
+/* Energy overview V6c: glass labels on the house, and the day band. */
+.energy-house-label {
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+.energy-house-label::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--label-accent);
+}
+
+.energy-house-label::after {
+  content: "";
+  position: absolute;
+  inset: -4px -2px;
+}
+
+.energy-day-band {
+  background: rgba(255, 255, 255, var(--glass-opacity));
+  border: 1px solid var(--glass-border-light);
+  border-radius: 22px;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturation));
+}
+
+.dark .energy-day-band {
+  background: rgb(var(--glass-fill) / calc(0.40 + 0.38 * var(--glass-opacity-dark)));
+  border-color: var(--glass-border-dark);
+  box-shadow: none;
+}
+
+/* 34px value + 3px gap + 12px detail + 5px for descenders. The -5px keeps the band as tall as main. */
+.energy-band-roll {
+  display: grid;
+  height: 54px;
+  margin-top: 6px;
+  margin-bottom: -5px;
+  overflow: hidden;
+}
+
+.energy-band-roll-layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.energy-band-roll[data-band-motion="on"] .energy-band-roll-layer {
+  transition:
+    transform 360ms cubic-bezier(0.3, 0, 0.2, 1),
+    opacity 360ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.energy-band-roll-layer[data-roll="show"] {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.energy-band-roll-layer[data-roll="out"] {
+  transform: translateY(-100%);
+  opacity: 0;
+}
+
+.energy-band-roll-layer[data-roll="in"] {
+  transform: translateY(100%);
+  opacity: 0;
+}
+
+.energy-house-glass {
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+
+html[data-glass-density="off"] .energy-house-label,
+html[data-glass-density="off"] .energy-house-glass,
+html[data-glass-density="off"] .energy-day-band {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-now-frame][data-now-overlays="out"] [data-now-label],
+[data-now-frame][data-now-overlays="out"] [data-now-layers] {
+  opacity: 0;
+  transition: opacity 80ms linear;
+}
+
+[data-now-frame][data-now-overlays="out"] [data-now-label] {
+  pointer-events: none;
+}
+
+[data-now-frame][data-now-overlays="in"] [data-now-label],
+[data-now-frame][data-now-overlays="in"] [data-now-layers] {
+  transition: opacity 150ms linear;
+}
+
+@keyframes energy-label-flow {
+  from {
+    stroke-dashoffset: 518;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.energy-label-flow {
+  stroke-dasharray: 18 500;
+  animation: energy-label-flow 9s linear infinite;
+  opacity: 0.85;
+}
+
+@keyframes energy-story-sheet-in {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.energy-story-sheet-in {
+  animation: energy-story-sheet-in 0.28s ease-out;
+}
+
+@keyframes house-light-ripple {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 0.55;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.4);
+    opacity: 0;
+  }
+}
+
+.house-light-ripple {
+  animation: house-light-ripple 300ms ease-out forwards;
+}
+
+@keyframes house-light-press-arc {
+  from {
+    stroke-dashoffset: var(--press-circ);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.house-light-press-arc {
+  animation: house-light-press-arc 350ms linear forwards;
+}
+
+@keyframes house-light-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.house-light-spin {
+  animation: house-light-spin 800ms linear infinite;
+  transform-origin: center;
+}
+
+.house-light-kelvin {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f59e0b 0%, #fff7ed 50%, #60a5fa 100%);
+  outline: none;
+}
+
+.house-light-kelvin::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #111827;
+}
+
+.house-light-kelvin::-moz-range-thumb {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid #111827;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .energy-label-flow {
+    animation: none;
+    display: none;
+  }
+
+  .energy-story-sheet-in {
+    animation: none !important;
+  }
+
+  .house-light-ripple {
+    animation: none;
+    display: none;
+  }
+
+  .house-light-press-arc,
+  .house-light-spin {
+    animation: none;
+  }
+
+  .energy-band-roll[data-band-motion="on"] .energy-band-roll-layer {
+    transition: none;
+  }
+}
+
+/*
+ * Stile delle card (Impostazioni → Personalizzazione → Stile delle card).
+ * "gray"  = sfondo grigio trasparente, come le card luci (predefinito)
+ * "white" = vetro bianco, che segue la densità del vetro
+ * Vale per tutte le card: quelle a vetro (.glass-surface) e le tessere (.card-tile-off).
+ */
+html[data-card-style="gray"] .glass-surface {
+  background: rgba(0, 0, 0, 0.07);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+html.dark[data-card-style="gray"] .glass-surface {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-card-style="white"] .card-tile-off {
+  background: rgba(255, 255, 255, var(--glass-opacity));
+  border-color: var(--glass-border-light);
+}
+
+html.dark[data-card-style="white"] .card-tile-off {
+  background: rgb(var(--glass-fill) / calc(0.4 + 0.38 * var(--glass-opacity-dark)));
+  border-color: var(--glass-border-dark);
+}
+
+/* Immagine dietro una card (Aspetto → Sfondo). */
+.card-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card-backdrop > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+[data-card-bg] {
+  isolation: isolate;
+}
+
+[data-card-bg] > [data-card-bg-content] {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+[data-card-bg="light"] > [data-card-bg-content],
+[data-card-bg="light"] > [data-card-bg-content] * {
+  color: #fff !important;
+}
+
+[data-card-bg="dark"] > [data-card-bg-content],
+[data-card-bg="dark"] > [data-card-bg-content] * {
+  color: #111827 !important;
+}
+
+/* Card il cui sfondo a vetro è sul contenitore stesso (allarme, sensore, timer, titolo...). */
+[data-card-bg].glass-surface {
+  background: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+[data-card-bg="light"].glass-surface,
+[data-card-bg="light"].glass-surface * {
+  color: #fff !important;
+}
+
+[data-card-bg="dark"].glass-surface,
+[data-card-bg="dark"].glass-surface * {
+  color: #111827 !important;
+}
+
+/* Immagini a tema delle card (libreria «Immagini card»): vetro + foto che sfuma verso sinistra. */
+.card-art {
+  border: 1px solid var(--glass-border-light);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.dark .card-art {
+  border-color: var(--glass-border-dark);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+
+.card-art > img {
+  left: auto;
+  right: 0;
+  width: 82%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 16%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 16%);
+}
+
+/* Velo chiaro a sinistra: il testo della card resta leggibile anche sulle foto scure. */
+.card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(to right, rgba(244, 244, 250, 0.9) 0%, rgba(244, 244, 250, 0.62) 28%, rgba(244, 244, 250, 0) 52%);
+}
+
+/* Alone attorno al testo: leggibile anche dove la foto è scura. */
+[data-card-art] [data-card-bg-content] p {
+  text-shadow: 0 0 6px rgba(244, 244, 250, 0.95), 0 0 12px rgba(244, 244, 250, 0.8);
+}
+
+.dark [data-card-art] [data-card-bg-content] p {
+  text-shadow: 0 0 6px rgba(10, 12, 20, 0.9), 0 0 12px rgba(10, 12, 20, 0.7);
+}
+
+.dark .card-art::after {
+  background: linear-gradient(to right, rgba(20, 22, 32, 0.85) 0%, rgba(20, 22, 32, 0.65) 26%, rgba(20, 22, 32, 0) 50%);
+}
+
+.card-art[data-fit="cover"] > img {
+  object-fit: cover;
+  object-position: center;
+}
+
+.card-art[data-fit="contain"] > img {
+  object-fit: contain;
+  object-position: right center;
+  padding: 6px 8px 6px 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+}

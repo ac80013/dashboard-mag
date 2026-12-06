@@ -1,0 +1,41 @@
+name: Dashboard MAG
+version: "3.3.4"
+slug: dashboard_mag
+description: Dashboard touch per Home Assistant - MAG Smart Home
+url: https://github.com/ac80013/dashboard-mag
+arch:
+  - aarch64
+  - amd64
+homeassistant: "2024.8.0"
+init: false
+ingress: true
+ingress_port: 8099
+ingress_stream: false
+panel_icon: mdi:view-dashboard-variant
+panel_title: Dashboard MAG
+panel_admin: false
+homeassistant_api: true
+map:
+  - homeassistant_config:rw
+ports:
+  3000/tcp: 3000
+ports_description:
+  3000/tcp: Accesso tablet in rete locale. Richiede la password della dashboard.
+options:
+  app_secret: ""
+  dashboard_password: ""
+  pexels_api_key: ""
+  immich_url: ""
+  immich_api_key: ""
+  music_assistant_url: ""
+  music_assistant_token: ""
+  default_language: en
+schema:
+  app_secret: password
+  dashboard_password: password
+  pexels_api_key: str?
+  immich_url: str?
+  immich_api_key: password?
+  music_assistant_url: str?
+  music_assistant_token: password?
+  default_language: list(en|nl)
