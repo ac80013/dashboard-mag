@@ -200,8 +200,11 @@ export function FloatingRoomCard({
   const startLongPress = useCallback(
     (e: React.PointerEvent) => {
       if (editMode || !onEnterEditMode) return;
+      // Sui pulsanti (luce, tapparella) la pressione lunga non parte: restano normali pulsanti.
+      if ((e.target as HTMLElement).closest?.("button")) return;
       clearLongPress();
-      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+      // Niente setPointerCapture: in Chrome sposterebbe il click sul contenitore e né i pulsanti
+      // né il tocco sulla tessera riceverebbero più nulla.
       longPressTimerRef.current = setTimeout(() => {
         longPressTimerRef.current = null;
         onEnterEditMode();
@@ -210,13 +213,9 @@ export function FloatingRoomCard({
     [editMode, onEnterEditMode, clearLongPress]
   );
 
-  const endLongPress = useCallback(
-    (e: React.PointerEvent) => {
-      (e.currentTarget as HTMLElement).releasePointerCapture?.(e.pointerId);
-      clearLongPress();
-    },
-    [clearLongPress]
-  );
+  const endLongPress = useCallback(() => {
+    clearLongPress();
+  }, [clearLongPress]);
 
   useEffect(() => {
     if (initialized.current) return;

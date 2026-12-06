@@ -1,8 +1,20 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 6 dicembre 2026 (versione 3.4.1).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 6 dicembre 2026 (versione 3.4.2).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.4.2]
+
+La tessera della stanza risponde di nuovo al tocco.
+
+### Correzioni
+
+- **Tessera stanza: tocco sui pulsanti e sulla tessera**: la pressione lunga (quella che porta in modifica) catturava il puntatore e, in Chrome, il click non arrivava più né ai pulsanti (luce, tapparella) né alla tessera, che quindi non aprivano nulla. Ora la pressione lunga non cattura il puntatore e non parte sui pulsanti.
+
+### Note
+
+- Tenere premuto un pulsante non fa più entrare in modifica; la pressione lunga sul resto della tessera funziona come prima.
 
 ## [3.4.1]
 
