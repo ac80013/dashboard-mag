@@ -1,8 +1,8 @@
 "use client";
 
 import { CARD_ICONS } from "./card-icons";
+import { CoverControlModal } from "./cover-control-modal";
 import { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
 import { Blinds, ChevronUp, ChevronDown, Square, MoreVertical } from "lucide-react";
 import type { CoverCardProps } from "./widget-types";
 import { cn } from "@/lib/utils";
@@ -230,8 +230,6 @@ export function CoverCardWidget({
     </button>
   );
 
-  const modalButton =
-    "flex h-14 w-20 flex-col items-center justify-center gap-1 rounded-2xl bg-white/10 text-xs font-medium text-white transition-colors hover:bg-white/20 active:scale-95 disabled:opacity-40";
   const inlineButton =
     "inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-black/[0.08] py-2 text-[13px] font-semibold transition-colors hover:bg-black/[0.14] active:scale-95 disabled:opacity-40 dark:bg-white/15 dark:hover:bg-white/25";
 
@@ -328,76 +326,9 @@ export function CoverCardWidget({
         </>
       )}
 
-      {modalOpen &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" data-no-drag>
-            <button
-              type="button"
-              className="absolute inset-0 z-[100] cursor-pointer bg-black/40 backdrop-blur-md dark:bg-black/50"
-              aria-label={t("cover.closeModal")}
-              onClick={() => setModalOpen(false)}
-            />
-            <div className="relative z-[101] flex w-full max-w-sm flex-col items-center gap-5 p-5 text-center" onClick={(e) => e.stopPropagation()}>
-              <div>
-                <h3 className="text-[22px] font-semibold tracking-tight text-white">{displayName}</h3>
-                <p className="mt-1 text-sm text-white/60">{supportsPosition ? `${sliderPosition}% · ${statusText}` : statusText}</p>
-              </div>
-
-              {supportsPosition && has(FEATURE_SET_POSITION) && (
-                <div className="relative flex h-72 w-36 flex-col items-center">
-                  <div
-                    className="absolute left-1/2 top-0 flex h-72 w-24 -translate-x-1/2 flex-col justify-end overflow-hidden rounded-[48px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12),0_12px_40px_rgba(0,0,0,0.35)]"
-                    style={{ background: "rgba(40,40,44,0.82)" }}
-                  >
-                    <div
-                      className="min-h-0 w-full rounded-b-[48px] transition-[height] duration-150 ease-out"
-                      style={{ height: `${sliderPosition}%`, backgroundColor: accentCss }}
-                    />
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={100}
-                    value={sliderPosition}
-                    onChange={(e) => handlePositionChange(Number(e.target.value))}
-                    onInput={(e) => handlePositionChange(Number((e.target as HTMLInputElement).value))}
-                    onPointerUp={flushPosition}
-                    onPointerLeave={flushPosition}
-                    className="absolute left-1/2 top-1/2 h-24 w-72 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize opacity-0 [&::-webkit-slider-thumb]:cursor-ns-resize"
-                    style={{ transform: "translate(-50%, -50%) rotate(-90deg)" }}
-                    aria-label={t("cover.position")}
-                  />
-                  <div className="pointer-events-none absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center justify-center">
-                    <Blinds className="h-6 w-6 text-white drop-shadow" strokeWidth={1.6} aria-hidden />
-                  </div>
-                </div>
-              )}
-
-              <div className="flex items-center justify-center gap-3">
-                {has(FEATURE_OPEN) && (
-                  <button type="button" disabled={unavailable} onClick={() => run("open_cover")} className={modalButton}>
-                    <ChevronUp className="h-5 w-5" aria-hidden />
-                    {t("cover.up")}
-                  </button>
-                )}
-                {has(FEATURE_STOP) && (
-                  <button type="button" disabled={unavailable} onClick={() => run("stop_cover")} className={modalButton}>
-                    <Square className="h-4 w-4" aria-hidden />
-                    {t("cover.stop")}
-                  </button>
-                )}
-                {has(FEATURE_CLOSE) && (
-                  <button type="button" disabled={unavailable} onClick={() => run("close_cover")} className={modalButton}>
-                    <ChevronDown className="h-5 w-5" aria-hidden />
-                    {t("cover.down")}
-                  </button>
-                )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      {modalOpen && (
+        <CoverControlModal entity_id={entity_id} title={displayName} onClose={() => setModalOpen(false)} />
+      )}
     </div>
   );
 }

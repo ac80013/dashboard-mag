@@ -1,15 +1,16 @@
 "use client";
 
 import { cssUrl } from "@/lib/base-path";
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { Blinds, Lightbulb, Disc3, MoreVertical, Thermometer } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { coverToggleService, coverView } from "@/lib/cover-state";
+import { coverView } from "@/lib/cover-state";
 import { isPlayingMediaPlayerState } from "@/lib/media-player-state";
 import { useEntityStateStore } from "@/stores/entity-state-store";
 import { useTranslation } from "@/hooks/use-translation";
 import { playUiClick } from "@/lib/ui-click";
 import { CARD_ICONS } from "./card-icons";
+import { CoverControlModal } from "./cover-control-modal";
 import type { RoomCardProps } from "./widget-types";
 
 function formatEntityValue(state: string | undefined, attributes: Record<string, unknown> | undefined): string {
@@ -65,15 +66,11 @@ export function RoomCardWidget({
   const updateEntityState = useEntityStateStore((s) => s.updateEntityState);
 
   const [loading, setLoading] = useState(false);
-  const coverPendingRef = useRef(false);
+  const [coverOpen, setCoverOpen] = useState(false);
   const isLightOn = lightEntity?.state === "on";
   const isMediaPlaying = isPlayingMediaPlayerState(mediaEntity?.state);
   const cover = coverView(coverEntity);
-  const coverLabel = cover.moving
-    ? t("roomCard.coverStop")
-    : cover.isOpen
-      ? t("roomCard.coverClose")
-      : t("roomCard.coverOpen");
+  const coverLabel = t("cover.control");
 
   const refreshState = useCallback(async () => {
     const res = await fetch("/api/ha/state").then((r) => r.json());
@@ -104,30 +101,6 @@ export function RoomCardWidget({
     }
   }, [light_entity_id, isLightOn, updateEntityState, refreshState]);
 
-  /** Tapparella: se si muove la ferma, se è aperta la chiude, altrimenti la apre. */
-  const toggleCover = async () => {
-    if (!cover_entity_id || cover.unavailable || coverPendingRef.current) return;
-    coverPendingRef.current = true;
-    playUiClick();
-    try {
-      const res = await fetch("/api/ha/call-service", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          entity_id: cover_entity_id,
-          domain: "cover",
-          service: coverToggleService(cover),
-        }),
-      });
-      // La tapparella ci mette un po' a partire: si rilegge lo stato poco dopo.
-      if (res.ok) setTimeout(() => refreshState().catch(() => {}), 700);
-    } catch {
-      // Rete o Home Assistant non raggiungibili: resta lo stato di prima.
-    } finally {
-      coverPendingRef.current = false;
-    }
-  };
-
   const IconComponent = CARD_ICONS[icon] ?? CARD_ICONS.Home;
   const isConfigured = Boolean(entity_id?.trim());
   const w = width ?? BASE_CARD_WIDTH;
@@ -146,6 +119,7 @@ export function RoomCardWidget({
       : null;
 
   return (
+    <>
     <div
       role={onCardClick ? "button" : undefined}
       tabIndex={onCardClick ? 0 : undefined}
@@ -265,10 +239,9 @@ export function RoomCardWidget({
             {cover_entity_id && (
               <button
                 type="button"
-                onClick={(e) => { e.stopPropagation(); void toggleCover(); }}
-                disabled={cover.unavailable}
+                onClick={(e) => { e.stopPropagation(); setCoverOpen(true); }}
                 className={cn(
-                  "flex shrink-0 items-center justify-center rounded-full h-9 w-9 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2 disabled:opacity-50",
+                  "flex shrink-0 items-center justify-center rounded-full h-9 w-9 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2",
                   embedded
                     ? cover.isOpen
                       ? "bg-[#FFD41D] text-white"
@@ -317,5 +290,13 @@ export function RoomCardWidget({
         </div>
       </div>
     </div>
+    {coverOpen && cover_entity_id && (
+      <CoverControlModal
+        entity_id={cover_entity_id}
+        title={typeof coverEntity?.attributes?.friendly_name === "string" ? coverEntity.attributes.friendly_name : title}
+        onClose={() => setCoverOpen(false)}
+      />
+    )}
+    </>
   );
 }
