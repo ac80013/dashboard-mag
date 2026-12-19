@@ -1,7 +1,23 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Heart, MoreVertical, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronUp,
+  Heart,
+  List,
+  Minus,
+  MoreVertical,
+  Pause,
+  Play,
+  Plus,
+  Power,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import type { MediaCardProps } from "./widget-types";
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
@@ -23,6 +39,14 @@ import {
 } from "@/lib/media-card";
 
 export { MEDIA_CARD_DEFAULT_HEIGHT, MEDIA_CARD_DEFAULT_WIDTH };
+
+/** Bit di `supported_features` dei media_player di Home Assistant. */
+const FEATURE_VOLUME_SET = 4;
+const FEATURE_VOLUME_MUTE = 8;
+const FEATURE_TURN_ON = 128;
+const FEATURE_TURN_OFF = 256;
+const FEATURE_VOLUME_STEP = 1024;
+const FEATURE_SELECT_SOURCE = 2048;
 
 const WAVEFORM_BARS = [6, 11, 8, 16, 10, 18, 7, 14, 9, 17, 8, 12];
 
@@ -65,8 +89,24 @@ export function MediaCardWidget({
   const pendingRef = useRef(false);
   const [favorited, setFavorited] = useState(false);
   const [favoriteBusy, setFavoriteBusy] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
 
   const isPlaying = entity?.state === "playing";
+  const attrs = (entity?.attributes ?? {}) as Record<string, unknown>;
+  const features = Number(attrs.supported_features ?? 0) || 0;
+  const hasFeature = (bit: number) => (features & bit) !== 0;
+  const isOff = entity?.state === "off" || entity?.state === "standby";
+  const canPower = hasFeature(FEATURE_TURN_ON) || hasFeature(FEATURE_TURN_OFF);
+  const canVolume = hasFeature(FEATURE_VOLUME_STEP) || hasFeature(FEATURE_VOLUME_SET);
+  const canMute = hasFeature(FEATURE_VOLUME_MUTE);
+  const sourceList = Array.isArray(attrs.source_list)
+    ? (attrs.source_list as unknown[]).filter((x): x is string => typeof x === "string" && x.length > 0)
+    : [];
+  const canSource = hasFeature(FEATURE_SELECT_SOURCE) && sourceList.length > 0;
+  const currentSource = typeof attrs.source === "string" ? attrs.source : "";
+  const isMuted = attrs.is_volume_muted === true;
+  const volumeLevel = typeof attrs.volume_level === "number" ? attrs.volume_level : null;
+  const showExtras = !isOff && (canVolume || canMute || canSource);
   const entityTitle = (entity?.attributes?.media_title as string) ?? "";
   const entityArtist = (entity?.attributes?.media_artist as string) ?? "";
   const mediaTitle = (mediaTitleOverride?.trim() || entityTitle) || "";
@@ -96,7 +136,7 @@ export function MediaCardWidget({
   const cardHeight = clampMediaCardHeight(height);
   const canFavorite = Boolean(musicAssistant.enabled && musicAssistant.baseUrl && mediaContentId);
 
-  async function callMedia(service: string) {
+  async function callMedia(service: string, serviceData?: Record<string, unknown>) {
     const res = await fetch("/api/ha/call-service", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -104,6 +144,7 @@ export function MediaCardWidget({
         entity_id,
         domain: "media_player",
         service,
+        ...(serviceData ? { service_data: serviceData } : {}),
       }),
     });
     if (!res.ok) throw new Error(`call-service failed: ${res.status}`);
@@ -133,6 +174,45 @@ export function MediaCardWidget({
       .finally(() => {
         pendingRef.current = false;
       });
+  }
+
+  function handlePower() {
+    if (!entity_id || pendingRef.current) return;
+    playUiClick();
+    pendingRef.current = true;
+    callMedia(isOff ? "turn_on" : "turn_off")
+      .then(() => requestRefresh())
+      .finally(() => {
+        pendingRef.current = false;
+      });
+  }
+
+  function handleVolume(direction: 1 | -1) {
+    if (!entity_id) return;
+    playUiClick();
+    const request = hasFeature(FEATURE_VOLUME_STEP)
+      ? callMedia(direction > 0 ? "volume_up" : "volume_down")
+      : callMedia("volume_set", {
+          volume_level: Math.min(1, Math.max(0, Math.round(((volumeLevel ?? 0.3) + direction * 0.05) * 100) / 100)),
+        });
+    request.then(() => requestRefresh()).catch(() => undefined);
+  }
+
+  function handleMute() {
+    if (!entity_id) return;
+    playUiClick();
+    callMedia("volume_mute", { is_volume_muted: !isMuted })
+      .then(() => requestRefresh())
+      .catch(() => undefined);
+  }
+
+  function handleSource(source: string) {
+    if (!entity_id) return;
+    playUiClick();
+    setSourcesOpen(false);
+    callMedia("select_source", { source })
+      .then(() => requestRefresh())
+      .catch(() => undefined);
   }
 
   async function handleFavorite() {
@@ -197,6 +277,23 @@ export function MediaCardWidget({
               <p className="min-w-0 flex-1 truncate text-[1.2rem] font-semibold tracking-tight text-white" title={playerName}>
                 {playerName}
               </p>
+              {canPower ? (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handlePower();
+                  }}
+                  className={cn(
+                    "shrink-0 rounded-lg p-1 transition-colors hover:bg-white/10",
+                    isOff ? "text-white/70 hover:text-white" : "text-emerald-300 hover:text-emerald-200"
+                  )}
+                  aria-label={isOff ? t("mediaCard.powerOn") : t("mediaCard.powerOff")}
+                  title={isOff ? t("mediaCard.powerOn") : t("mediaCard.powerOff")}
+                >
+                  <Power className="h-5 w-5" aria-hidden />
+                </button>
+              ) : null}
               {onMoreClick ? (
                 <button
                   type="button"
@@ -211,7 +308,11 @@ export function MediaCardWidget({
                 </button>
               ) : null}
             </div>
-            {idle ? (
+            {isOff ? (
+              <p className="mt-0.5 truncate text-sm font-medium text-white/65">{t("mediaCard.off")}</p>
+            ) : currentSource && canSource ? (
+              <p className="mt-0.5 truncate text-sm font-medium text-white/65">{currentSource}</p>
+            ) : idle ? (
               <p className="mt-0.5 truncate text-sm font-medium text-white/65">{t("mediaCard.idle")}</p>
             ) : null}
           </div>
@@ -233,7 +334,94 @@ export function MediaCardWidget({
           <div className="min-h-0 flex-1" aria-hidden />
         )}
 
-        <div className="mt-auto flex items-center gap-1 rounded-full bg-black/45 px-2 py-1.5 backdrop-blur-md">
+        {showExtras ? (
+          <div className="mt-2 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 backdrop-blur-md">
+            {canVolume ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleVolume(-1);
+                }}
+                className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+                aria-label={t("mediaCard.volumeDown")}
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+            ) : null}
+            {canMute ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleMute();
+                }}
+                className={cn(
+                  "rounded-full p-1.5 hover:bg-white/10 hover:text-white",
+                  isMuted ? "text-amber-300" : "text-white/80"
+                )}
+                aria-label={t("mediaCard.mute")}
+                aria-pressed={isMuted}
+              >
+                {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+              </button>
+            ) : null}
+            {canVolume ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleVolume(1);
+                }}
+                className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+                aria-label={t("mediaCard.volumeUp")}
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            ) : null}
+            <span className="flex-1" />
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSkip("media_previous_track");
+              }}
+              className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+              aria-label={t("mediaCard.channelDown")}
+              title={t("mediaCard.channelDown")}
+            >
+              <ChevronDown className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSkip("media_next_track");
+              }}
+              className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+              aria-label={t("mediaCard.channelUp")}
+              title={t("mediaCard.channelUp")}
+            >
+              <ChevronUp className="h-4 w-4" />
+            </button>
+            {canSource ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSourcesOpen(true);
+                }}
+                className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/25"
+                aria-label={t("mediaCard.sources")}
+              >
+                <List className="h-4 w-4" />
+                {t("mediaCard.sources")}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="mt-2 flex items-center gap-1 rounded-full bg-black/45 px-2 py-1.5 backdrop-blur-md">
           <button
             type="button"
             onClick={(e) => {
@@ -250,14 +438,21 @@ export function MediaCardWidget({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              handlePlayPause();
+              if (isOff && canPower) handlePower();
+              else handlePlayPause();
             }}
             disabled={!entity_id}
             className="mx-auto inline-flex min-w-[7.5rem] flex-1 items-center justify-center gap-2 rounded-full bg-white/22 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/28 disabled:opacity-40"
-            aria-label={isPlaying ? t("mediaCard.pause") : t("mediaCard.play")}
+            aria-label={isOff && canPower ? t("mediaCard.powerOn") : isPlaying ? t("mediaCard.pause") : t("mediaCard.play")}
           >
-            {isPlaying ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
-            {isPlaying ? t("mediaCard.pause") : t("mediaCard.play")}
+            {isOff && canPower ? (
+              <Power className="h-4 w-4" />
+            ) : isPlaying ? (
+              <Pause className="h-4 w-4 fill-current" />
+            ) : (
+              <Play className="h-4 w-4 fill-current" />
+            )}
+            {isOff && canPower ? t("mediaCard.powerOn") : isPlaying ? t("mediaCard.pause") : t("mediaCard.play")}
           </button>
           <button
             type="button"
@@ -289,6 +484,39 @@ export function MediaCardWidget({
           </button>
         </div>
       </div>
+      {sourcesOpen ? (
+        <div
+          className="absolute inset-0 z-20 flex flex-col bg-black/85 p-4 backdrop-blur-md"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-base font-semibold text-white">{t("mediaCard.sources")}</p>
+            <button
+              type="button"
+              onClick={() => setSourcesOpen(false)}
+              className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white"
+              aria-label={t("music.close")}
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+            {sourceList.map((source) => (
+              <button
+                key={source}
+                type="button"
+                onClick={() => handleSource(source)}
+                className={cn(
+                  "w-full truncate rounded-xl px-3 py-2.5 text-left text-sm font-medium hover:bg-white/15",
+                  source === currentSource ? "bg-white/20 text-white" : "text-white/85"
+                )}
+              >
+                {source}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

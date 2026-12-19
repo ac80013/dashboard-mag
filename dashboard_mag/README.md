@@ -62,7 +62,7 @@ Le modifiche rispetto all'originale, in breve. Il dettaglio, versione per versio
 
 Dashboard MAG è un'opera derivata di **[Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant)**, scritto da **Hidde van Brussel**. Il codice di partenza è la sua versione 0.5.11 (28 ottobre 2026): a lui va il merito della base su cui è costruito il resto. La storia del progetto originale è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
 
-**Avviso di modifica (GNU GPL v3, art. 5).** Questo software è stato modificato da MAG Smart Home a partire dal 2026; l'ultima modifica riportata è del 6 dicembre 2026 (versione 3.5.0). Le modifiche sono elencate sopra e nel [CHANGELOG](CHANGELOG.md). Non sono opera né responsabilità dell'autore originale: i problemi di questa versione vanno segnalati a MAG Smart Home.
+**Avviso di modifica (GNU GPL v3, art. 5).** Questo software è stato modificato da MAG Smart Home a partire dal 2026; l'ultima modifica riportata è del 19 dicembre 2026 (versione 3.5.1). Le modifiche sono elencate sopra e nel [CHANGELOG](CHANGELOG.md). Non sono opera né responsabilità dell'autore originale: i problemi di questa versione vanno segnalati a MAG Smart Home.
 
 Dashboard MAG è distribuita con la stessa licenza, **GNU General Public License v3** (vedi [LICENSE](LICENSE)): puoi usarla, studiarla, modificarla e ridistribuirla alle stesse condizioni, tenendo disponibile il codice sorgente. Il software è fornito senza alcuna garanzia.
 

@@ -1,8 +1,16 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 6 dicembre 2026 (versione 3.5.0).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.5.1).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.5.1]
+
+La card Media comanda anche le TV: accensione, volume, canale e sorgente.
+
+### Novità
+
+- **Card Media: controlli TV**: se il dispositivo li supporta, la card mostra il tasto di accensione/spegnimento in alto (verde quando è acceso), una riga con volume − / muto / volume + e canale precedente/successivo, e il tasto «Sorgenti e canali» che apre l'elenco delle sorgenti (ingressi, app, canali) da scegliere con un tocco. A TV spenta compaiono «Spenta» e il tasto «Accendi». Gli altoparlanti senza queste funzioni restano come prima.
 
 ## [3.5.0]
 
