@@ -1,8 +1,17 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.4).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.5).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.6.5]
+
+Salvaschermo: foto e video non più tagliati, data e meteo allineati all'ora.
+
+### Novità
+
+- **Foto e video della cartella interi**: si taglia al massimo il 12% circa; una foto o un video con proporzioni più diverse (per esempio quelli verticali del telefono) si vedono **interi**, sopra una copia sfocata di se stessi. Una foto mostrata intera non si ingrandisce oltre 2,5 volte la sua misura, così le foto piccole non vengono sgranate né sembrano deformate.
+- **Orologio**: la data e il meteo (temperatura, luogo, condizioni) ora partono sotto e sopra l'**ora**, non più dai minuti.
 
 ## [3.6.4]
 

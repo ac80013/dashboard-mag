@@ -91,10 +91,15 @@ function preloadImage(url: string): Promise<void> {
 /** Se la proporzione della foto è molto diversa da quella dello schermo, la foto va mostrata intera. */
 const CONTAIN_RATIO_FACTOR = 1.45;
 
-function needsContain(mediaRatio: number | null): boolean {
+/** Foto e video della cartella (di solito fatti col telefono): si taglia al massimo ~12%, altrimenti si mostrano interi. */
+const FOLDER_CONTAIN_RATIO_FACTOR = 1.12;
+/** Quanto, al massimo, si ingrandisce una foto mostrata intera (oltre diventa sgranata). */
+const MAX_UPSCALE = 2.5;
+
+function needsContain(mediaRatio: number | null, factor: number = CONTAIN_RATIO_FACTOR): boolean {
   if (!mediaRatio || typeof window === "undefined" || window.innerHeight <= 0) return false;
   const screenRatio = window.innerWidth / window.innerHeight;
-  return Math.max(mediaRatio / screenRatio, screenRatio / mediaRatio) > CONTAIN_RATIO_FACTOR;
+  return Math.max(mediaRatio / screenRatio, screenRatio / mediaRatio) > factor;
 }
 
 /**
@@ -102,7 +107,7 @@ function needsContain(mediaRatio: number | null): boolean {
  * se la foto ha una forma molto diversa dallo schermo (es. verticale su schermo orizzontale)
  * viene mostrata intera, sopra una copia sfocata di se stessa.
  */
-export function PhotoFill({ src, style }: { src: string; style?: React.CSSProperties }) {
+export function PhotoFill({ src, style, containFactor }: { src: string; style?: React.CSSProperties; containFactor?: number }) {
   const [, forceRender] = useState(0);
   const size = photoSizes.get(src);
   useEffect(() => {
@@ -115,7 +120,7 @@ export function PhotoFill({ src, style }: { src: string; style?: React.CSSProper
     img.src = src;
   }, [src]);
   const ratio = size ? size.w / size.h : null;
-  if (!needsContain(ratio)) {
+  if (!needsContain(ratio, containFactor)) {
     return (
       <div
         className="absolute inset-0 bg-cover bg-no-repeat"
@@ -128,7 +133,20 @@ export function PhotoFill({ src, style }: { src: string; style?: React.CSSProper
     <div className="absolute inset-0 overflow-hidden" style={style} aria-hidden>
       <div className="absolute inset-0 scale-110 bg-cover bg-center bg-no-repeat blur-2xl" style={{ backgroundImage: cssUrl(src) }} />
       <div className="absolute inset-0 bg-black/30" />
-      <div className="absolute inset-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: cssUrl(src) }} />
+      {size && typeof window !== "undefined" ? (
+        // La foto non si ingrandisce oltre MAX_UPSCALE volte la sua misura: una foto piccola ingrandita troppo viene sgranata e storta.
+        <div
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-center bg-no-repeat"
+          style={{
+            backgroundImage: cssUrl(src),
+            backgroundSize: "100% 100%",
+            width: size.w * Math.min(window.innerWidth / size.w, window.innerHeight / size.h, MAX_UPSCALE),
+            height: size.h * Math.min(window.innerWidth / size.w, window.innerHeight / size.h, MAX_UPSCALE),
+          }}
+        />
+      ) : (
+        <div className="absolute inset-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: cssUrl(src) }} />
+      )}
     </div>
   );
 }
@@ -177,7 +195,7 @@ function FolderLayer({
         style={{ ...style, objectPosition: "center 30%" }}
         onLoadedMetadata={(e) => {
           const v = e.currentTarget;
-          if (v.videoWidth > 0 && v.videoHeight > 0) setContain(needsContain(v.videoWidth / v.videoHeight));
+          if (v.videoWidth > 0 && v.videoHeight > 0) setContain(needsContain(v.videoWidth / v.videoHeight, FOLDER_CONTAIN_RATIO_FACTOR));
         }}
         onCanPlay={() => setVisible(true)}
         onEnded={isCurrent ? onVideoDone : undefined}
@@ -186,7 +204,7 @@ function FolderLayer({
       />
     );
   }
-  return <PhotoFill src={withBasePath(item.url)} style={style} />;
+  return <PhotoFill src={withBasePath(item.url)} style={style} containFactor={FOLDER_CONTAIN_RATIO_FACTOR} />;
 }
 
 /**
@@ -695,9 +713,7 @@ function ScreensaverLockClock({
       dateTime={time.toISOString()}
       className="grid grid-cols-[auto_auto_auto] items-end gap-x-[0.1em]"
     >
-      <span />
-      <span />
-      <span className={cn(metaClass, clockSizeMetaAboveClass(size))}>
+      <span className={cn(metaClass, clockSizeMetaAboveClass(size), "col-span-3 text-left")}>
         <span className="block">{dateNumeric}</span>
         <span className="block">{weekday}</span>
         {period != null && (
@@ -715,17 +731,13 @@ function ScreensaverLockClock({
       <span className={digitClass} style={{ color: minuteColor }}>
         {minutes}
       </span>
-      <span />
-      <span />
       {(weather.tempStr || weather.location || weather.conditionStr) ? (
-        <span className={cn(metaClass, clockSizeMetaBelowClass(size))}>
+        <span className={cn(metaClass, clockSizeMetaBelowClass(size), "col-span-3 text-left")}>
           {weather.tempStr && <span className="block tabular-nums">{weather.tempStr}</span>}
           {weather.location && <span className="block">{weather.location}</span>}
           {weather.conditionStr && <span className="block">{weather.conditionStr}</span>}
         </span>
-      ) : (
-        <span />
-      )}
+      ) : null}
     </time>
   );
 }
