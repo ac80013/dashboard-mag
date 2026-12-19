@@ -1,8 +1,16 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.3).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.4).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.6.4]
+
+Lo schermo intero torna anche dopo aver cambiato pagina o aperto le impostazioni.
+
+### Correzioni
+
+- **Schermo intero**: se finiva cambiando pagina, aprendo le impostazioni o aggiornando la plancia, la dashboard pensava che l'avessi tolto tu e smetteva di volerlo, così dovevi rimetterlo dall'impostazione. Ora lo rimette **subito** (se il browser considera ancora valido il tocco) oppure **al primo tocco dopo**, ovunque. Si toglie davvero solo con «Esci dallo schermo intero».
 
 ## [3.6.3]
 

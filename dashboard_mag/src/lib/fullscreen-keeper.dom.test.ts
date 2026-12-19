@@ -6,42 +6,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { FullscreenKeeper } from "@/components/fullscreen-keeper";
 import {
-  exitedBySystem,
-  FULLSCREEN_DECIDE_MS,
-  FULLSCREEN_VISIBILITY_GRACE_MS,
   FULLSCREEN_WANTED_KEY,
   isFullscreenWanted,
   setFullscreenWanted,
 } from "./fullscreen-keeper";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-describe("chi ha tolto lo schermo intero", () => {
-  const base = { exitAt: 100_000, lastVisibilityChangeAt: null, hiddenWhileFullscreen: false, visibleNow: true };
-
-  it("chi usa il tablet (nessun cambio di visibilità vicino) lo toglie: non si rimette", () => {
-    expect(exitedBySystem(base)).toBe(false);
-    expect(exitedBySystem({ ...base, lastVisibilityChangeAt: base.exitAt - 60_000 })).toBe(false);
-    expect(exitedBySystem({ ...base, lastVisibilityChangeAt: base.exitAt + 60_000 })).toBe(false);
-  });
-
-  it("la pagina è andata in secondo piano mentre era a schermo intero: l'ha tolto il sistema", () => {
-    expect(exitedBySystem({ ...base, hiddenWhileFullscreen: true })).toBe(true);
-    expect(exitedBySystem({ ...base, hiddenWhileFullscreen: true, lastVisibilityChangeAt: base.exitAt - 600_000 })).toBe(true);
-  });
-
-  it("la pagina è nascosta adesso: l'ha tolto il sistema", () => {
-    expect(exitedBySystem({ ...base, visibleNow: false })).toBe(true);
-  });
-
-  it("un cambio di visibilità subito prima o subito dopo la fine: l'ha tolto il sistema", () => {
-    const grace = FULLSCREEN_VISIBILITY_GRACE_MS;
-    expect(exitedBySystem({ ...base, lastVisibilityChangeAt: base.exitAt - 10 })).toBe(true);
-    expect(exitedBySystem({ ...base, lastVisibilityChangeAt: base.exitAt + 300 })).toBe(true);
-    expect(exitedBySystem({ ...base, lastVisibilityChangeAt: base.exitAt - grace })).toBe(true);
-    expect(exitedBySystem({ ...base, lastVisibilityChangeAt: base.exitAt - grace - 1 })).toBe(false);
-  });
-});
 
 describe("schermo intero voluto, ricordato per questo dispositivo", () => {
   afterEach(() => window.localStorage.clear());
@@ -110,7 +80,7 @@ describe("rientro nell'app: lo schermo intero torna al primo tocco", () => {
     visibility = "visible";
     act(() => void document.dispatchEvent(new Event("visibilitychange")));
   };
-  const settle = () => act(() => void vi.advanceTimersByTime(FULLSCREEN_DECIDE_MS + 50));
+  const settle = () => act(() => void vi.advanceTimersByTime(1000));
 
   it("il sistema lo toglie mentre l'app va in secondo piano (prima nasconde, poi toglie): al primo tocco torna", () => {
     setFullscreenWanted(true);
@@ -158,16 +128,31 @@ describe("rientro nell'app: lo schermo intero torna al primo tocco", () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
-  it("chi usa il tablet lo toglie (gesto, tasto indietro): non si rimette e si dimentica", () => {
+  it("lo schermo intero finisce da solo (cambio pagina, impostazioni): al primo tocco torna, la volontà resta", () => {
     setFullscreenWanted(true);
     mount();
     enterFullscreen();
     act(() => void vi.advanceTimersByTime(5 * 60_000));
     systemDrops();
     settle();
-    expect(isFullscreenWanted()).toBe(false);
+    expect(isFullscreenWanted()).toBe(true);
     tap();
-    expect(request).not.toHaveBeenCalled();
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(fullscreenElement).toBe(document.documentElement);
+  });
+
+  it("se il tocco è ancora valido per il browser, lo rimette subito senza aspettare un altro tocco", async () => {
+    Object.defineProperty(navigator, "userActivation", { configurable: true, value: { isActive: true } });
+    setFullscreenWanted(true);
+    mount();
+    enterFullscreen();
+    systemDrops();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(fullscreenElement).toBe(document.documentElement);
+    Reflect.deleteProperty(navigator, "userActivation");
   });
 
   it("«Esci dallo schermo intero» (si dimentica prima di uscire): non si rimette", () => {

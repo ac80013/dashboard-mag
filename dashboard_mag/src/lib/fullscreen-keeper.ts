@@ -1,18 +1,13 @@
 /**
  * Schermo intero che resta voluto anche quando il sistema lo toglie.
  *
- * Android e iOS tolgono lo schermo intero della pagina quando l'app va in secondo piano (o lo schermo si spegne),
- * e un sito non può rimetterlo da solo: serve un gesto di chi usa il tablet. Qui si ricorda che era voluto e,
- * se a toglierlo è stato il sistema (non chi usa il tablet con un gesto o con «Esci dallo schermo intero»),
- * si rimette al primo tocco dopo il rientro.
+ * Lo schermo intero della pagina finisce quando l'app va in secondo piano, quando la pagina si ricarica e,
+ * su alcuni tablet, anche cambiando pagina o aprendo le impostazioni. Un sito non può rimetterlo da solo:
+ * serve un gesto di chi usa il tablet. Qui si ricorda che era voluto e lo si rimette subito (se il tocco è
+ * ancora «fresco») o al primo tocco successivo. Si smette di volerlo solo con «Esci dallo schermo intero».
  */
 
 export const FULLSCREEN_WANTED_KEY = "dashboard.fullscreenWanted";
-
-/** Dopo la fine dello schermo intero si aspetta questo tempo prima di decidere chi l'ha tolto. */
-export const FULLSCREEN_DECIDE_MS = 700;
-/** Una fine dello schermo intero a questa distanza da un cambio di visibilità della pagina l'ha tolta il sistema. */
-export const FULLSCREEN_VISIBILITY_GRACE_MS = 1500;
 
 function storage(): Storage | null {
   try {
@@ -39,24 +34,4 @@ export function setFullscreenWanted(on: boolean): void {
   } catch {
     // ignore
   }
-}
-
-/**
- * Chi ha tolto lo schermo intero: il sistema (l'app è andata in secondo piano, lo schermo si è spento) oppure
- * chi usa il tablet (gesto dal bordo, tasto indietro, Esc, pulsante). Il sistema lascia traccia: la pagina
- * cambia visibilità subito prima o subito dopo, oppure è già nascosta.
- */
-export function exitedBySystem(input: {
-  /** Istante in cui è finito lo schermo intero. */
-  exitAt: number;
-  /** Ultimo cambio di visibilità della pagina (nascosta o di nuovo visibile), se c'è stato. */
-  lastVisibilityChangeAt: number | null;
-  /** La pagina è andata in secondo piano mentre era a schermo intero. */
-  hiddenWhileFullscreen: boolean;
-  /** La pagina è visibile adesso. */
-  visibleNow: boolean;
-}): boolean {
-  if (input.hiddenWhileFullscreen || !input.visibleNow) return true;
-  if (input.lastVisibilityChangeAt == null) return false;
-  return Math.abs(input.exitAt - input.lastVisibilityChangeAt) <= FULLSCREEN_VISIBILITY_GRACE_MS;
 }
