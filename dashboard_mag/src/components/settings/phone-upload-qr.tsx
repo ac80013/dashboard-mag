@@ -32,7 +32,8 @@ export function PhoneUploadQr() {
         if (!res.ok) throw new Error(String(res.status));
         const { token } = (await res.json()) as { token: string };
         const hostPart = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
-        const base = `http://${hostPart}:3000${withBasePath("/carica")}`;
+        // Percorso corto, senza prefisso Ingress: dalla porta 3000 ci pensa nginx a portarlo alla pagina giusta.
+        const base = `http://${hostPart}:3000/carica`;
         const qr = qrcode(0, "M");
         qr.addData(`${base}?k=${encodeURIComponent(token)}`);
         qr.make();

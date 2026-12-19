@@ -1,8 +1,17 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.1).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.2).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.6.2]
+
+Correzione: il QR per il telefono portava alla schermata «Sblocca la dashboard».
+
+### Correzioni
+
+- **QR «Carica dal telefono»**: se il tablet aveva aperto la dashboard da Home Assistant, l'indirizzo nel QR conteneva il percorso interno di Home Assistant e sulla porta 3000 finiva nella password. Ora il QR usa l'indirizzo corto `http://IP:3000/carica`, che funziona in tutti i casi.
+- La pagina «Carica» non chiede più dati che richiedono la password della dashboard e non si ricarica a vuoto.
 
 ## [3.6.1]
 

@@ -80,7 +80,7 @@ export function AuthFetchGuard() {
       return response;
     };
     const path = window.location.pathname;
-    if (!(path === "/login" || path.endsWith("/login"))) void refreshOwnerState();
+    if (!(path === "/login" || path.endsWith("/login") || path.endsWith("/carica"))) void refreshOwnerState();
     return () => {
       window.fetch = original;
     };
