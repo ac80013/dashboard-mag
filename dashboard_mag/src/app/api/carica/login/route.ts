@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { clientRateLimitKey } from "@/lib/client-address";
 import { clearLoginFailures, loginAllowed, recordLoginFailure } from "@/lib/login-rate-limit";
-import { codeMatches, signUploadSession, UPLOAD_COOKIE, uploadEnabled } from "@/lib/upload-session";
-import { SESSION_MAX_AGE_SEC } from "@/lib/session";
+import {
+  codeMatches,
+  signUploadSession,
+  tokenValid,
+  UPLOAD_COOKIE,
+  UPLOAD_MAX_AGE_SEC,
+  uploadEnabled,
+} from "@/lib/upload-session";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +18,7 @@ function secureCookie(request: Request): boolean {
   return new URL(request.url).protocol === "https:";
 }
 
-/** Codice di caricamento dal telefono: dà un cookie che vale solo per la pagina /carica e le foto del salvaschermo. */
+/** Collegamento del telefono: gettone del QR (o codice facoltativo). Dà un cookie valido solo per /carica e le foto del salvaschermo. */
 export async function POST(request: Request) {
   if (!uploadEnabled()) {
     return NextResponse.json({ error: "Caricamento non attivo" }, { status: 404 });
@@ -25,16 +31,17 @@ export async function POST(request: Request) {
       { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
     );
   }
-  let body: { code?: string };
+  let body: { code?: string; token?: string };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
   const code = typeof body.code === "string" ? body.code : "";
-  if (!codeMatches(code)) {
+  const token = typeof body.token === "string" ? body.token : "";
+  if (!(token && tokenValid(token)) && !(code && codeMatches(code))) {
     recordLoginFailure(key);
-    return NextResponse.json({ error: "Codice sbagliato" }, { status: 401 });
+    return NextResponse.json({ error: "Non valido" }, { status: 401 });
   }
   clearLoginFailures(key);
   const response = NextResponse.json({ ok: true });
@@ -43,7 +50,7 @@ export async function POST(request: Request) {
     sameSite: "lax",
     secure: secureCookie(request),
     path: "/",
-    maxAge: Math.min(SESSION_MAX_AGE_SEC, 60 * 60 * 24 * 30),
+    maxAge: UPLOAD_MAX_AGE_SEC,
   });
   return response;
 }

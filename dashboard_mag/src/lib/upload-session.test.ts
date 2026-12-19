@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { codeMatches, signUploadSession, UPLOAD_COOKIE, uploadAuthorized, uploadEnabled } from "./upload-session";
+import { codeEnabled, codeMatches, signUploadSession, tokenValid, UPLOAD_COOKIE, uploadAuthorized, uploadEnabled } from "./upload-session";
 import { SESSION_COOKIE, signSession } from "./session";
 
 const OLD = { ...process.env };
@@ -17,12 +17,19 @@ describe("upload-session", () => {
     process.env = { ...OLD };
   });
 
-  it("è attivo solo con un codice abbastanza lungo", () => {
-    expect(uploadEnabled()).toBe(true);
-    process.env.UPLOAD_CODE = "ab";
-    expect(uploadEnabled()).toBe(false);
+  it("il QR funziona anche senza codice; il codice è facoltativo", () => {
     process.env.UPLOAD_CODE = "";
+    expect(uploadEnabled()).toBe(true);
+    expect(codeEnabled()).toBe(false);
+    expect(codeMatches("")).toBe(false);
+    expect(tokenValid(signUploadSession())).toBe(true);
+    process.env.APP_SECRET = "";
     expect(uploadEnabled()).toBe(false);
+  });
+
+  it("il gettone del QR non vale se firmato con la chiave della dashboard", () => {
+    expect(tokenValid(signSession(process.env.APP_SECRET!))).toBe(false);
+    expect(tokenValid("rotto")).toBe(false);
   });
 
   it("accetta solo il codice giusto", () => {
@@ -46,9 +53,9 @@ describe("upload-session", () => {
     expect(uploadAuthorized(req(cookie))).toBe(false);
   });
 
-  it("senza codice impostato nessun cookie vale", () => {
+  it("senza APP_SECRET nessun cookie vale", () => {
     const cookie = `${UPLOAD_COOKIE}=${signUploadSession()}`;
-    process.env.UPLOAD_CODE = "";
+    process.env.APP_SECRET = "";
     expect(uploadAuthorized(req(cookie))).toBe(false);
   });
 });

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Film, Trash2, Upload } from "lucide-react";
 import { useTranslation } from "@/hooks/use-translation";
 import { withBasePath } from "@/lib/base-path";
+import { PhoneUploadQr } from "@/components/settings/phone-upload-qr";
 
 type Photo = { name: string; size: number; version: number; kind?: "image" | "video" };
 
@@ -175,11 +176,7 @@ export function ScreensaverFolderPanel({ phoneHint = false }: { phoneHint?: bool
         {t("settings.screensaver.folder.hint")}
         {dir ? <span className="block font-mono">{dir}</span> : null}
       </p>
-      {phoneHint ? (
-        <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-          {t("settings.screensaver.folder.phoneHint")}
-        </p>
-      ) : null}
+      {phoneHint ? <PhoneUploadQr /> : null}
     </div>
   );
 }
