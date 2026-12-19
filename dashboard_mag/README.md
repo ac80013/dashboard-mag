@@ -39,7 +39,7 @@ Le modifiche rispetto all'originale, in breve. Il dettaglio, versione per versio
 - **Piantina 3D** della casa (WebGL) nella pagina Energia: stanze e mobili che si spostano e si ruotano, con luci, consumi, temperatura, umidità, clima, tapparelle e musica di ogni stanza; qualità bassa per i tablet lenti.
 - Salvaschermo con foto e video dalla cartella `media` di Home Assistant, caricabili dalla dashboard.
 - **Telefono con un QR** (solo Wi-Fi di casa, niente da digitare): una pagina per caricare o togliere foto e video del salvaschermo e una per far partire la **musica** (si scelgono e si raggruppano gli altoparlanti, volume del gruppo e di ogni altoparlante; il telefono vede solo quelli abilitati sul tablet). Ogni QR apre solo la sua pagina.
-- **Pillole Musica e Foto**: dal «+» della dashboard (Pillola Musica / Pillola Foto) con le stesse impostazioni delle pillole stat; un tocco mostra il QR.
+- **Pillole Musica e Foto** sempre in alto (fuori dal limite delle pillole); personalizzabili dal «+» della dashboard (Pillola Musica / Pillola Foto) con le stesse impostazioni delle pillole stat; un tocco mostra il QR.
 
 ## Documentazione
 
@@ -64,7 +64,7 @@ Le modifiche rispetto all'originale, in breve. Il dettaglio, versione per versio
 
 Dashboard MAG è un'opera derivata di **[Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant)**, scritto da **Hidde van Brussel**. Il codice di partenza è la sua versione 0.5.11 (28 ottobre 2026): a lui va il merito della base su cui è costruito il resto. La storia del progetto originale è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
 
-**Avviso di modifica (GNU GPL v3, art. 5).** Questo software è stato modificato da MAG Smart Home a partire dal 2026; l'ultima modifica riportata è del 19 dicembre 2026 (versione 3.7.2). Le modifiche sono elencate sopra e nel [CHANGELOG](CHANGELOG.md). Non sono opera né responsabilità dell'autore originale: i problemi di questa versione vanno segnalati a MAG Smart Home.
+**Avviso di modifica (GNU GPL v3, art. 5).** Questo software è stato modificato da MAG Smart Home a partire dal 2026; l'ultima modifica riportata è del 19 dicembre 2026 (versione 3.7.3). Le modifiche sono elencate sopra e nel [CHANGELOG](CHANGELOG.md). Non sono opera né responsabilità dell'autore originale: i problemi di questa versione vanno segnalati a MAG Smart Home.
 
 Dashboard MAG è distribuita con la stessa licenza, **GNU General Public License v3** (vedi [LICENSE](LICENSE)): puoi usarla, studiarla, modificarla e ridistribuirla alle stesse condizioni, tenendo disponibile il codice sorgente. Il software è fornito senza alcuna garanzia.
 

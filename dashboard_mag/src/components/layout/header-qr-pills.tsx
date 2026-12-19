@@ -5,17 +5,17 @@ import { useTranslation } from "@/hooks/use-translation";
 import { useQrPills } from "@/lib/device-settings";
 
 /**
- * Pagina Musica: le due pillole (Musica e Foto) nella barra in alto, nello stesso stile delle pillole stat.
- * Nelle dashboard le stesse pillole si aggiungono dal «+» (Pillola Musica / Pillola Foto) e hanno le stesse impostazioni
- * delle altre pillole: etichetta, icona, colore, dimensione, fissa in alto o libera sulla dashboard.
- * Si spengono da Impostazioni → Dispositivo.
+ * Dashboard e pagina Musica: le due pillole (Musica e Foto) sono sempre nella barra in alto, nello stile delle pillole stat,
+ * e non contano nel limite delle pillole fissate. Se nella dashboard c'è già una Pillola Musica/Foto aggiunta dal «+»
+ * (con le impostazioni delle pillole stat) quella automatica non compare. Si spengono da Impostazioni → Dispositivo.
  */
-export function HeaderQrPills(_props: { contentLight?: boolean } = {}) {
+export function HeaderQrPills({ skip }: { contentLight?: boolean; skip?: string[] } = {}) {
   const { t } = useTranslation();
   const enabled = useQrPills();
   if (!enabled) return null;
   return (
     <>
+      {skip?.includes("qr_music") ? null : (
       <StatPillCardWidget
         title={t("qrpill.music")}
         entity_id=""
@@ -25,6 +25,8 @@ export function HeaderQrPills(_props: { contentLight?: boolean } = {}) {
         size="sm"
         action="qr_music"
       />
+      )}
+      {skip?.includes("qr_photos") ? null : (
       <StatPillCardWidget
         title={t("qrpill.photos")}
         entity_id=""
@@ -34,6 +36,7 @@ export function HeaderQrPills(_props: { contentLight?: boolean } = {}) {
         size="sm"
         action="qr_photos"
       />
+      )}
     </>
   );
 }

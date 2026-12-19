@@ -1,8 +1,16 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.7.2).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.7.3).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.7.3]
+
+Le pillole Musica e Foto ci sono già, senza doverle aggiungere.
+
+### Novità
+
+- **Pillole Musica e Foto sempre in alto** nella dashboard e nella pagina Musica, nello stile delle pillole stat, **fuori dal limite** delle pillole fissate. Non serve aggiungerle dal «+». Se vuoi personalizzarle (testo, icona, colore, dimensione, posizione) aggiungi dal «+» una Pillola Musica o Foto: quella automatica allora non compare. Si spengono da Impostazioni → Dispositivo → «Pillole QR».
 
 ## [3.7.2]
 

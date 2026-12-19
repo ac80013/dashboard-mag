@@ -3007,6 +3007,7 @@ export default function DashboardEditPage() {
     <AppShell
         activeTab={isRoomMode ? "/rooms" : "/dashboards"}
         headerEndAction={headerEndAction}
+        headerQrSkip={widgets.flatMap((w) => (w.type === "stat_pill_card" && w.action ? [w.action] : []))}
         headerStatPills={
           visiblePinnedStatPills.length > 0 ? (
             <HeaderStatPills

@@ -87,6 +87,8 @@ type AppShellProps = {
    * When set, sunrise/sunset is hidden in portrait to make room.
    */
   headerStatPills?: React.ReactNode;
+  /** Pillole QR automatiche (Musica/Foto) da non mostrare perché la dashboard ha già una sua pillola. */
+  headerQrSkip?: string[];
   /** Centered in the header (e.g. legacy centered chrome). */
   headerCenterAction?: React.ReactNode;
   /**
@@ -288,6 +290,7 @@ export function AppShell({
   headerStartAction,
   headerCenterAction,
   headerStatPills,
+  headerQrSkip,
   headerBelowAction,
   welcomeTitle: welcomeTitleProp,
   welcomeSubtitle: welcomeSubtitleProp,
@@ -634,7 +637,7 @@ export function AppShell({
                     </div>
                   ) : null}
                   <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
-                    {activeTab === "/music" ? <HeaderQrPills contentLight={headerContentLight} /> : null}
+                    {activeTab === "/dashboards" || activeTab === "/music" ? <HeaderQrPills contentLight={headerContentLight} skip={headerQrSkip} /> : null}
                     {headerStatPills}
                     {activeTab === "/energy" ? null : <HeaderEnergyStats contentLight={headerContentLight} />}
                     {newsEnabled && rssUrls.length > 0 && (

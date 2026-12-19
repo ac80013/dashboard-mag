@@ -143,7 +143,7 @@ Il telefono (con il Wi-Fi di casa) si collega inquadrando un QR mostrato dal tab
 
 Dove si trova il QR:
 
-- **Pillole**: in modifica della dashboard premi «+» e scegli **Pillola Musica (QR)** o **Pillola Foto (QR)**. Sono pillole stat: puoi cambiare testo, icona, colore e dimensione, fissarle in alto o lasciarle libere sulla dashboard, duplicarle o toglierle. Un tocco apre il QR. Nella pagina Musica le due pillole sono sempre in alto; si spengono da Impostazioni → Dispositivo → «Pillole QR».
+- **Pillole**: le pillole **Musica** e **Foto** sono sempre in alto, nella dashboard e nella pagina Musica (non contano nel limite delle pillole fissate); un tocco apre il QR. Si spengono da Impostazioni → Dispositivo → «Pillole QR». Per personalizzarle, in modifica della dashboard premi «+» e scegli **Pillola Musica (QR)** o **Pillola Foto (QR)**: sono pillole stat (testo, icona, colore, dimensione, fissa in alto o libera sulla dashboard, duplica, rimuovi) e al posto di quella automatica compare la tua.
 - **Foto**: anche in Impostazioni → Salvaschermo → Cartella.
 
 Un telefono resta collegato per 90 giorni. Serve la porta 3000 abilitata nelle opzioni di rete dell'add-on; non aprirla su internet.

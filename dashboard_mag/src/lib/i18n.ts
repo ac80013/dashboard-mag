@@ -1523,7 +1523,7 @@ const translations: Record<"it", Translations> = {
     "qrpill.photosTitle": "Foto e video dal telefono",
     "qrpill.photosHint": "Inquadra il QR col telefono collegato al Wi-Fi di casa: aggiungi o togli foto e video del salvaschermo. Non apre nient'altro.",
     "qrpill.settingTitle": "Pillole QR (Musica e Foto)",
-    "qrpill.settingHint": "In alto nella pagina Musica. Nella dashboard si aggiungono dal «+» (Pillola Musica / Pillola Foto).",
+    "qrpill.settingHint": "In alto nella dashboard e nella pagina Musica: aprono il QR per collegare il telefono. Se vuoi cambiarle, aggiungi dal «+» una Pillola Musica / Foto.",
     "carica.title": "Foto e video del salvaschermo",
     "carica.subtitle": "Solo con il Wi-Fi di casa",
     "carica.pickHint": "Foto e video dal telefono, anche più di uno",
