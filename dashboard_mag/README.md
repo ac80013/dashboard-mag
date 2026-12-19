@@ -38,6 +38,8 @@ Le modifiche rispetto all'originale, in breve. Il dettaglio, versione per versio
 
 - **Piantina 3D** della casa (WebGL) nella pagina Energia: stanze e mobili che si spostano e si ruotano, con luci, consumi, temperatura, umidità, clima, tapparelle e musica di ogni stanza; qualità bassa per i tablet lenti.
 - Salvaschermo con foto e video dalla cartella `media` di Home Assistant, caricabili dalla dashboard.
+- **Telefono con un QR** (solo Wi-Fi di casa, niente da digitare): una pagina per caricare o togliere foto e video del salvaschermo e una per far partire la **musica** (si scelgono e si raggruppano gli altoparlanti, volume del gruppo e di ogni altoparlante; il telefono vede solo quelli abilitati sul tablet). Ogni QR apre solo la sua pagina.
+- **Pillole Musica e Foto**: dal «+» della dashboard (Pillola Musica / Pillola Foto) con le stesse impostazioni delle pillole stat; un tocco mostra il QR.
 
 ## Documentazione
 

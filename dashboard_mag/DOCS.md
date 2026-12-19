@@ -134,6 +134,20 @@ A schermo intero dentro Home Assistant la dashboard resta nella parte di schermo
 
 In alternativa apri la dashboard dall'indirizzo diretto `http://IP-DI-HOME-ASSISTANT:3000` (serve la porta 3000 abilitata nelle opzioni di rete dell'add-on e una `dashboard_password`) e installala sulla schermata Home come app.
 
+## Telefono con un QR: musica e foto
+
+Il telefono (con il Wi-Fi di casa) si collega inquadrando un QR mostrato dal tablet: non c'è niente da scrivere. Ogni QR dà accesso a **una sola cosa**.
+
+- **Musica** (`/musica`): scegli gli altoparlanti, premi **Aggiungi** per farne suonare più di uno insieme, cerca o scegli tra recenti e playlist, regola il **volume del gruppo** (lettore grande) e quello di **ogni altoparlante** (cursore sulla sua scheda). Il telefono vede e comanda **solo gli altoparlanti abilitati sul tablet** in Impostazioni → Music Assistant (se non ne hai scelto nessuno, li vede tutti). Il limite è applicato dal server.
+- **Foto e video** (`/carica`): aggiunge o toglie foto e video del salvaschermo.
+
+Dove si trova il QR:
+
+- **Pillole**: in modifica della dashboard premi «+» e scegli **Pillola Musica (QR)** o **Pillola Foto (QR)**. Sono pillole stat: puoi cambiare testo, icona, colore e dimensione, fissarle in alto o lasciarle libere sulla dashboard, duplicarle o toglierle. Un tocco apre il QR. Nella pagina Musica le due pillole sono sempre in alto; si spengono da Impostazioni → Dispositivo → «Pillole QR».
+- **Foto**: anche in Impostazioni → Salvaschermo → Cartella.
+
+Un telefono resta collegato per 90 giorni. Serve la porta 3000 abilitata nelle opzioni di rete dell'add-on; non aprirla su internet.
+
 ## Esporta e importa
 
 In **Impostazioni → Informazioni**: **Esporta** scarica un file con dashboard, stanze, pagina Energia e piantina 3D. **Importa da file** li ripristina (anche su un'altra installazione). Non include password, token di Home Assistant e immagini caricate.
