@@ -1,54 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import qrcode from "qrcode-generator";
+import { usePhoneQr } from "@/components/phone-qr";
 import { useTranslation } from "@/hooks/use-translation";
-import { withBasePath } from "@/lib/base-path";
 
-/** Indirizzo di casa (rete locale): IP privato, nome .local o nome senza punti. */
-function isHomeHost(host: string): boolean {
-  if (/^(10|127)\./.test(host) || /^192\.168\./.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
-  if (/^\[?[0-9a-f:]+\]?$/i.test(host) && host.includes(":")) return true;
-  return host.endsWith(".local") || !host.includes(".");
-}
-
-/** QR per collegare il telefono alla pagina «Carica»: niente da scrivere, solo rete di casa. */
+/** QR per collegare il telefono alla pagina «Carica» (foto e video del salvaschermo). */
 export function PhoneUploadQr() {
   const { t } = useTranslation();
-  const [svg, setSvg] = useState("");
-  const [address, setAddress] = useState("");
-  const [state, setState] = useState<"loading" | "ok" | "away" | "error">("loading");
-
-  useEffect(() => {
-    let cancelled = false;
-    const host = window.location.hostname;
-    if (!isHomeHost(host)) {
-      setState("away");
-      return;
-    }
-    void (async () => {
-      try {
-        const res = await fetch(withBasePath("/api/carica/link"), { cache: "no-store" });
-        if (!res.ok) throw new Error(String(res.status));
-        const { token } = (await res.json()) as { token: string };
-        const hostPart = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
-        // Percorso corto, senza prefisso Ingress: dalla porta 3000 ci pensa nginx a portarlo alla pagina giusta.
-        const base = `http://${hostPart}:3000/carica`;
-        const qr = qrcode(0, "M");
-        qr.addData(`${base}?k=${encodeURIComponent(token)}`);
-        qr.make();
-        if (cancelled) return;
-        setSvg(qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }));
-        setAddress(base);
-        setState("ok");
-      } catch {
-        if (!cancelled) setState("error");
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { svg, address, state } = usePhoneQr("carica");
 
   return (
     <div className="rounded-xl bg-white/60 p-3 dark:bg-white/5">

@@ -249,6 +249,8 @@ export type StatPillCardProps = WidgetBaseProps & {
   color?: "amber" | "purple" | "emerald" | "red";
   /** Conditionele kleuren: eerste voorwaarde die klopt bepaalt de pillkleur. */
   conditions?: SensorCondition[];
+  /** Invece di un sensore: apre il QR per collegare il telefono (musica o foto e video). */
+  action?: "qr_music" | "qr_photos";
 };
 
 /** Pill/badge card: compact weergave van entity met icoon, waarde en optioneel aan/uit. */

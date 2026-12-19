@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { codeEnabled, codeMatches, signUploadSession, tokenValid, UPLOAD_COOKIE, uploadAuthorized, uploadEnabled } from "./upload-session";
+import { MUSIC_COOKIE, musicAuthorized, musicSession, musicTokenSpeakers, musicTokenValid, signMusicSession, codeEnabled, codeMatches, signUploadSession, tokenValid, UPLOAD_COOKIE, uploadAuthorized, uploadEnabled } from "./upload-session";
 import { SESSION_COOKIE, signSession } from "./session";
 
 const OLD = { ...process.env };
@@ -57,5 +57,27 @@ describe("upload-session", () => {
     const cookie = `${UPLOAD_COOKIE}=${signUploadSession()}`;
     process.env.APP_SECRET = "";
     expect(uploadAuthorized(req(cookie))).toBe(false);
+  });
+
+  it("il cookie della musica vale solo per la musica, quello delle foto solo per le foto", () => {
+    const music = `${MUSIC_COOKIE}=${signMusicSession()}`;
+    const photos = `${UPLOAD_COOKIE}=${signUploadSession()}`;
+    expect(musicAuthorized(req(music))).toBe(true);
+    expect(uploadAuthorized(req(music))).toBe(false);
+    expect(musicAuthorized(req(photos))).toBe(false);
+    expect(musicAuthorized(req(`${MUSIC_COOKIE}=${signUploadSession()}`))).toBe(false);
+    expect(musicTokenValid(signUploadSession())).toBe(false);
+    expect(musicTokenValid(signMusicSession())).toBe(true);
+  });
+
+  it("il gettone della musica porta gli altoparlanti abilitati e non si può cambiare", () => {
+    const token = signMusicSession(["cucina", "salotto"]);
+    expect(musicTokenSpeakers(token)).toEqual(["cucina", "salotto"]);
+    expect(musicSession(req(`${MUSIC_COOKIE}=${token}`))?.allowed).toEqual(["cucina", "salotto"]);
+    expect(musicSession(req(`${MUSIC_COOKIE}=${signMusicSession()}`))?.allowed).toEqual([]);
+    const [payload, sig] = token.split(".");
+    const forged = Buffer.from(JSON.stringify({ exp: Date.now() + 1e9, s: [] })).toString("base64url");
+    expect(musicTokenValid(`${forged}.${sig}`)).toBe(false);
+    expect(musicTokenValid(`${payload}.x`)).toBe(false);
   });
 });

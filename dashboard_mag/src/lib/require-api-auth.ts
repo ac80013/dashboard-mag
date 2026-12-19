@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { requestIsAuthorized } from "./auth-policy";
-import { uploadAuthorized } from "./upload-session";
+import { musicAuthorized, uploadAuthorized } from "./upload-session";
 import { SESSION_AUTH_HEADER, SESSION_AUTH_VALUE, unauthorizedLoginLocation } from "./session-redirect";
 
 async function requestFromIncomingHeaders(): Promise<Request> {
@@ -32,5 +32,11 @@ export async function requireApiAuth(request?: Request): Promise<NextResponse | 
  */
 export async function requireApiAuthOrUpload(request: Request): Promise<NextResponse | null> {
   if (uploadAuthorized(request)) return null;
+  return requireApiAuth(request);
+}
+
+/** Come requireApiAuth, ma accetta anche l'accesso «solo musica» del telefono. Solo per le API della musica. */
+export async function requireApiAuthOrMusic(request: Request): Promise<NextResponse | null> {
+  if (musicAuthorized(request)) return null;
   return requireApiAuth(request);
 }

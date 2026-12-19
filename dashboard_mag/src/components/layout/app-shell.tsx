@@ -38,6 +38,7 @@ import {
 } from "@/lib/sun-times";
 import { HeaderEnergyStats } from "./header-energy-stats";
 import { HeaderVoice } from "./header-voice";
+import { HeaderQrPills } from "./header-qr-pills";
 import { useNewsStore } from "@/stores/news-store";
 import { NewsOverlay } from "@/components/news-overlay";
 import { ChevronDown } from "lucide-react";
@@ -633,6 +634,7 @@ export function AppShell({
                     </div>
                   ) : null}
                   <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+                    {activeTab === "/music" ? <HeaderQrPills contentLight={headerContentLight} /> : null}
                     {headerStatPills}
                     {activeTab === "/energy" ? null : <HeaderEnergyStats contentLight={headerContentLight} />}
                     {newsEnabled && rssUrls.length > 0 && (

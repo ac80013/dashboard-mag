@@ -552,6 +552,7 @@ function WidgetByType({
   grid_entity_id,
   label,
   color,
+  action,
   device_entity_ids,
   device_names,
   heating_kinds,
@@ -613,6 +614,7 @@ function WidgetByType({
   grid_entity_id?: string;
   label?: string;
   color?: string;
+  action?: "qr_music" | "qr_photos";
   device_entity_ids?: string[];
   device_names?: Record<string, string>;
   heating_kinds?: Record<string, "floor" | "radiator" | "split">;
@@ -790,6 +792,7 @@ function WidgetByType({
           icon={icon}
           color={(color as "amber" | "purple" | "emerald" | "red") ?? "amber"}
           size={sizeProp}
+          action={action}
         />
       );
     case "weather_card":
@@ -1804,7 +1807,7 @@ export default function DashboardEditPage() {
     });
   };
 
-  function handleAddTile(type: string, entityId: string, titleOverride?: string): string | undefined {
+  function handleAddTile(type: string, entityId: string, titleOverride?: string, extra?: Partial<WidgetConfig>): string | undefined {
     if (isWidgetTypeTemporarilyDisabled(type)) return;
     const newId = generateId();
     const newWidget: WidgetConfig = {
@@ -1812,6 +1815,7 @@ export default function DashboardEditPage() {
       type,
       title: titleOverride ?? (type === "text_card" ? t("editPanel.newText") : type.replace(/_/g, " ")),
       entity_id: entityId,
+      ...extra,
       ...(type === "text_card" && { textMode: "title" as const, show_icon: false, icon: "Type" }),
       ...((type === "light_card" || type === "cover_card" || type === "button_card" || type === "person_card") && { card_layout: "horizontal" as const }),
       ...(type === "card_group" && { children: [], alignment: "start" as const }),
@@ -2732,6 +2736,27 @@ export default function DashboardEditPage() {
                           </span>
                         </button>
                       ))}
+                      {(
+                        [
+                          { action: "qr_music" as const, labelKey: "cardType.qr_music", Icon: Music2, color: "purple", icon: "music", label: t("qrpill.music") },
+                          { action: "qr_photos" as const, labelKey: "cardType.qr_photos", Icon: ImageIcon, color: "emerald", icon: "image", label: t("qrpill.photos") },
+                        ]
+                      ).map(({ action, labelKey, Icon, color, icon, label }) => (
+                        <button
+                          key={action}
+                          type="button"
+                          onClick={() => {
+                            const newId = handleAddTile("stat_pill_card", "", label, { action, color, icon, label });
+                            if (newId) openConfigureStep(newId);
+                          }}
+                          className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-gray-50/80 py-4 px-3 transition-colors hover:border-[#4700B5]/40 hover:bg-[#4700B5]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4700B5] dark:border-white/10 dark:bg-white/5 dark:hover:border-[#4700B5]/50 dark:hover:bg-[#4700B5]/10 dark:focus-visible:ring-[#8357be]"
+                        >
+                          <Icon className="h-7 w-7 text-gray-600 dark:text-gray-400" />
+                          <span className="text-xs font-medium text-gray-700 dark:text-gray-200 text-center leading-tight">
+                            {t(labelKey)}
+                          </span>
+                        </button>
+                      ))}
                     </div>
                     </div>
                   ) : (
@@ -3110,6 +3135,7 @@ export default function DashboardEditPage() {
                       max_value={w.max_value}
                       grid_entity_id={w.grid_entity_id}
                       label={w.label}
+                      action={w.action}
                       color={w.color}
                       device_entity_ids={w.device_entity_ids}
                       device_names={w.device_names}
@@ -3543,6 +3569,7 @@ export default function DashboardEditPage() {
               color={(w.color as "amber" | "purple" | "emerald" | "red") ?? "amber"}
               conditions={w.conditions as SensorCondition[] | undefined}
               size={(w.size as "sm" | "md" | "lg") ?? "md"}
+              action={w.action}
               editMode={editMode}
               storageScope={id}
               onEnterEditMode={() => setEditMode(true)}
@@ -4689,7 +4716,7 @@ export default function DashboardEditPage() {
                     {t("editPanel.smartStackChildSizeLocked")}
                   </p>
                 )}
-                {(editFormTarget?.entity_id != null || editFormType === "energy_monitor_card" || editFormType === "power_usage_card" || editFormType === "device_consumption_card") && editFormType !== "text_card" && editFormType !== "title_card" && editFormType !== "title_only_card" && editFormType !== "subtitle_card" && editFormType !== "room_card" && editFormType !== "device_consumption_card" && editFormType !== "heating_card" && editFormType !== "calendar_card" && editFormType !== "chore_card" && editFormType !== "timer_card" && (
+                {(editFormTarget?.entity_id != null || editFormType === "energy_monitor_card" || editFormType === "power_usage_card" || editFormType === "device_consumption_card") && editFormType !== "text_card" && editFormType !== "title_card" && editFormType !== "title_only_card" && editFormType !== "subtitle_card" && editFormType !== "room_card" && editFormType !== "device_consumption_card" && editFormType !== "heating_card" && editFormType !== "calendar_card" && editFormType !== "chore_card" && editFormType !== "timer_card" && !(editFormType === "stat_pill_card" && (editFormTarget as { action?: string } | undefined)?.action) && (
                   <EntitySelectWithSearch
                     entities={entities}
                     value={editForm.entity_id}
@@ -6382,7 +6409,7 @@ export default function DashboardEditPage() {
                 {editFormType === "stat_pill_card" && (
                   <>
                     <div className="flex gap-1 rounded-lg bg-gray-100 dark:bg-white/5 p-0.5 mb-2">
-                      {(["algemeen", "voorwaarden"] as const).map((tab) => (
+                      {((editFormTarget as { action?: string } | undefined)?.action ? (["algemeen"] as const) : (["algemeen", "voorwaarden"] as const)).map((tab) => (
                         <button
                           key={tab}
                           type="button"
@@ -6402,7 +6429,7 @@ export default function DashboardEditPage() {
                     <>
                     <div>
                       <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-                        {t("editPanel.labelUnderValue")}
+                        {(editFormTarget as { action?: string } | undefined)?.action ? t("editPanel.pillText") : t("editPanel.labelUnderValue")}
                       </label>
                       <input
                         type="text"
@@ -8076,6 +8103,7 @@ export default function DashboardEditPage() {
                       icon={editForm.icon || "sun"}
                       color={(editForm.color as "amber" | "purple" | "emerald" | "red") ?? "amber"}
                       conditions={editForm.conditions as SensorCondition[] | undefined}
+                      action={editingWidget.action}
                     />
                   ) : (
                     <div className="max-w-xs text-center">

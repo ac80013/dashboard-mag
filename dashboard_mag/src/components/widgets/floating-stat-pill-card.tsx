@@ -82,6 +82,7 @@ export function FloatingStatPillCard({
   color = "amber",
   conditions,
   size = "md",
+  action,
   editMode = false,
   storageScope,
   onRemove,
@@ -97,6 +98,7 @@ export function FloatingStatPillCard({
   color?: "amber" | "purple" | "emerald" | "red";
   conditions?: { operator: string; value: string; color: string }[];
   size?: "sm" | "md" | "lg";
+  action?: "qr_music" | "qr_photos";
   editMode?: boolean;
   /** Dashboard/room id so position is stored per page. */
   storageScope?: string;
@@ -244,6 +246,7 @@ export function FloatingStatPillCard({
         color={color}
         conditions={conditions as SensorCondition[] | undefined}
         size={size}
+        action={action}
         onMoreClick={editMode ? onEdit : undefined}
       />
     </div>

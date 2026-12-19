@@ -29,6 +29,11 @@ function isAppApi(url: string): boolean {
   return pathnameOf(url).includes("/api/");
 }
 
+/** Pagine del telefono (QR): foto e musica. Non portano alla password della dashboard. */
+function isGuestPage(path: string): boolean {
+  return path.endsWith("/carica") || path.endsWith("/musica");
+}
+
 function isLoginRequest(url: string): boolean {
   return pathnameOf(url).endsWith("/api/auth/login");
 }
@@ -64,7 +69,7 @@ export function AuthFetchGuard() {
       const response = await original(input, outgoing);
       if (isSessionExpiredResponse(response.status, response.headers.get(SESSION_AUTH_HEADER))) {
         // Pagina del telefono: si ricarica e chiede di nuovo il codice, senza portare alla dashboard.
-        if (window.location.pathname.endsWith("/carica")) {
+        if (isGuestPage(window.location.pathname)) {
           window.location.reload();
           return response;
         }
@@ -80,7 +85,7 @@ export function AuthFetchGuard() {
       return response;
     };
     const path = window.location.pathname;
-    if (!(path === "/login" || path.endsWith("/login") || path.endsWith("/carica"))) void refreshOwnerState();
+    if (!(path === "/login" || path.endsWith("/login") || isGuestPage(path))) void refreshOwnerState();
     return () => {
       window.fetch = original;
     };

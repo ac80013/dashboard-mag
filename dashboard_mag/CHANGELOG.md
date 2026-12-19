@@ -1,8 +1,23 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.5).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.7.0).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.7.0]
+
+Musica e foto dal telefono con un QR, pillole stat per aprirli, grafica nuova.
+
+### Novità
+
+- **Musica dal telefono**: pagina `/musica` raggiungibile con un QR (solo Wi-Fi di casa, nessun login da digitare). Si scelgono e si **raggruppano** gli altoparlanti, si cerca e si fa partire la musica, si regolano **il volume del gruppo e quello di ogni altoparlante**. Il telefono vede e comanda **solo gli altoparlanti abilitati sul tablet** (Music Assistant della dashboard): il controllo è fatto dal server, non solo dalla pagina. Il QR dà accesso solo alla musica: non apre foto, impostazioni o altro.
+- **Pillole Musica e Foto come pillole stat**: dal «+» della dashboard si aggiungono **Pillola Musica (QR)** e **Pillola Foto (QR)**. Hanno le stesse impostazioni delle altre pillole stat (testo, icona, colore, dimensione, fissa in alto o libera sulla dashboard, duplica, rimuovi); un tocco apre il QR. Nella pagina Musica le due pillole sono sempre in alto (si spengono da Impostazioni → Dispositivo → «Pillole QR»).
+- **Grafica nuova** per la pagina musica e per quella di caricamento foto e video del telefono (tema scuro, lettore con copertina, altoparlanti a schede, griglia dei file con avanzamento).
+
+### Per chi aggiorna
+
+- Serve **Ricostruisci** dell'add-on: è cambiata la configurazione di nginx (`/musica`).
+- Le pillole automatiche in alto sulla dashboard sono sostituite dalle pillole stat: vanno aggiunte dal «+».
 
 ## [3.6.5]
 

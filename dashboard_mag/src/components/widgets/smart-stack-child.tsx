@@ -224,6 +224,7 @@ export function SmartStackChild({
             label={child.label}
             icon={child.icon}
             color={(child.color as "amber" | "purple" | "emerald" | "red") ?? "amber"}
+            action={child.action}
           />
         </div>
       );

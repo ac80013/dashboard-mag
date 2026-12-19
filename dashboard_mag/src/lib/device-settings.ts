@@ -16,6 +16,7 @@ const KEY_DASH = "dashboard.deviceDashboardId";
 const KEY_KIOSK = "dashboard.kiosk";
 const KEY_LOW3D = "dashboard.lowQuality3d";
 const KEY_HABAR = "dashboard.hideHaBar";
+const KEY_QRPILLS = "dashboard.qrPills";
 const EVENT = "device-settings-changed";
 
 /** Spessore riservato alla barra: laterale 5.5rem (88px), alta/bassa 5rem (80px). */
@@ -142,6 +143,19 @@ export function resetHideHaBar(): void {
 
 export function useHideHaBar(): boolean {
   return useSyncExternalStore(subscribe, getHideHaBar, () => false);
+}
+
+/** Pillole in alto con i QR per collegare il telefono alla musica e alle foto: accese salvo scelta contraria. */
+export function getQrPills(): boolean {
+  return read(KEY_QRPILLS) !== "off";
+}
+
+export function setQrPills(on: boolean): void {
+  write(KEY_QRPILLS, on ? "on" : "off");
+}
+
+export function useQrPills(): boolean {
+  return useSyncExternalStore(subscribe, getQrPills, () => false);
 }
 
 /**

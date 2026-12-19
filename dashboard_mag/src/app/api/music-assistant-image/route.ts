@@ -5,7 +5,7 @@ import { existsSync } from "fs";
 import path from "path";
 import { boundMusicAssistant } from "@/lib/bound-integration";
 import { isMetadataIp } from "@/lib/network-policy";
-import { requireApiAuth } from "@/lib/require-api-auth";
+import { requireApiAuthOrMusic } from "@/lib/require-api-auth";
 
 const IMAGE_CACHE_MAX = 350;
 const imageCache = new Map<
@@ -91,7 +91,7 @@ const ALLOWED_IMAGE_HOSTS = new Set([
  * Caches in memory + filesystem for fast repeat loads.
  */
 export async function GET(request: Request) {
-  const denied = await requireApiAuth(request);
+  const denied = await requireApiAuthOrMusic(request);
   if (denied) return denied;
   const { searchParams } = new URL(request.url);
   const bound = await boundMusicAssistant();

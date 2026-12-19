@@ -121,6 +121,10 @@ export const STAT_PILL_ICON_OPTIONS = [
   "lightbulb",
   "zap-off",
   "air-vent",
+  "music",
+  "image",
+  "speaker",
+  "images",
 ] as const;
 
 export type StatPillIconKey = (typeof STAT_PILL_ICON_OPTIONS)[number];

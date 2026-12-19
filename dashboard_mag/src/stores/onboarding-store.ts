@@ -203,6 +203,8 @@ export type WidgetConfig = {
   tile_size?: "small" | "medium" | "large";
   /** Home board page index (0-based). Missing means page 0. */
   page?: number;
+  /** Stat pill che non mostra un sensore ma apre il QR per collegare il telefono (musica o foto/video). */
+  action?: "qr_music" | "qr_photos";
   /** Stat pill: "topbar" renders it in the header instead of the floating layer. */
   placement?: "topbar";
   /** Stat pill in the top bar: position in the pill row (0-based). */

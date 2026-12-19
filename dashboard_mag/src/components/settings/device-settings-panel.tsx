@@ -9,6 +9,8 @@ import {
   NAV_POSITIONS,
   setDeviceDashboardId,
   setHideHaBar,
+  setQrPills,
+  useQrPills,
   setKioskMode,
   setLowQuality3D,
   setNavPosition,
@@ -51,6 +53,7 @@ export function DeviceSettingsPanel() {
   const lowQuality3D = useLowQuality3D();
   const fullscreen = useFullscreen();
   const hideHaBar = useHideHaBar();
+  const qrPills = useQrPills();
   // La voce serve solo dentro Home Assistant (la barra c'è solo lì): la pagina aperta da sola non la mostra.
   const [inHaPanel, setInHaPanel] = useState(false);
   useEffect(() => {
@@ -259,6 +262,9 @@ export function DeviceSettingsPanel() {
             <SettingsToggle checked={hideHaBar} onChange={setHideHaBar} label={t("habar.title")} compact />
           </SettingsRow>
         ) : null}
+        <SettingsRow title={t("qrpill.settingTitle")} hint={t("qrpill.settingHint")}>
+          <SettingsToggle checked={qrPills} onChange={setQrPills} label={t("qrpill.settingTitle")} compact />
+        </SettingsRow>
         {fullscreen.supported ? (
           <SettingsRow title={t("fullscreen.title")} hint={t("fullscreen.hint")}>
             <button

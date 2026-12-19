@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { ScreensaverFolderPanel } from "@/components/settings/screensaver-folder-panel";
 import { ThemeProvider } from "@/components/theme-provider";
 import { useTranslation } from "@/hooks/use-translation";
@@ -54,47 +55,59 @@ export function CaricaClient({ enabled, allowed, codeEnabled }: Props) {
     setPending(false);
   }
 
+  const card = "rounded-2xl bg-white/[0.06] p-4 text-sm text-white/80 ring-1 ring-white/10";
   return (
     <ThemeProvider>
-      <main className="mx-auto min-h-screen w-full max-w-xl bg-[#f4f4f6] px-4 py-6 text-[#111827] dark:bg-[#0E0D0E] dark:text-[#f3f4f6]">
-        <h1 className="mb-1 text-[26px] font-bold leading-tight tracking-[-0.02em]">{t("carica.title")}</h1>
-        <p className="mb-4 text-sm text-[#4b5563] dark:text-[#a1a1aa]">{t("carica.subtitle")}</p>
-        {allowed ? (
-          <ScreensaverFolderPanel />
-        ) : !enabled ? (
-          <p className="rounded-[14px] bg-white p-4 text-sm dark:bg-[#1b1a21]">{t("carica.disabled")}</p>
-        ) : linking ? (
-          <p className="rounded-[14px] bg-white p-4 text-sm dark:bg-[#1b1a21]">{t("carica.linking")}</p>
-        ) : (
-          <div className="space-y-3">
-            {error ? (
-              <p className="rounded-[14px] bg-white p-4 text-sm text-red-600 dark:bg-[#1b1a21] dark:text-red-400">{error}</p>
-            ) : null}
-            <p className="rounded-[14px] bg-white p-4 text-sm dark:bg-[#1b1a21]">{t("carica.scanQr")}</p>
-            {codeEnabled ? (
-              <form onSubmit={onSubmit} className="space-y-3 rounded-[14px] bg-white p-4 dark:bg-[#1b1a21]">
-                <label className="block text-sm font-semibold" htmlFor="carica-code">
-                  {t("carica.codeLabel")}
-                </label>
-                <input
-                  id="carica-code"
-                  type="password"
-                  autoComplete="off"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  className="w-full rounded-xl border border-black/10 bg-transparent px-3 py-3 text-base dark:border-white/15"
-                />
-                <button
-                  type="submit"
-                  disabled={pending || code.trim().length === 0}
-                  className="w-full rounded-xl bg-[#111827] px-4 py-3 text-base font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-[#111827]"
-                >
-                  {t("carica.enter")}
-                </button>
-              </form>
-            ) : null}
-          </div>
-        )}
+      <main className="relative mx-auto min-h-screen w-full max-w-xl overflow-x-hidden bg-[#0E0D0E] px-4 pb-16 pt-[max(1.25rem,env(safe-area-inset-top))] text-white">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 h-96 bg-[radial-gradient(ellipse_at_top,rgba(16,185,129,0.28),transparent_70%)]"
+        />
+        <div className="relative">
+          <header className="mb-5 flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 ring-1 ring-white/10">
+              <ImagePlus className="h-5 w-5" aria-hidden />
+            </span>
+            <div>
+              <h1 className="text-2xl font-bold leading-tight tracking-tight">{t("carica.title")}</h1>
+              <p className="text-xs text-white/55">{t("carica.subtitle")}</p>
+            </div>
+          </header>
+          {allowed ? (
+            <ScreensaverFolderPanel variant="phone" />
+          ) : !enabled ? (
+            <p className={card}>{t("carica.disabled")}</p>
+          ) : linking ? (
+            <p className={card}>{t("carica.linking")}</p>
+          ) : (
+            <div className="space-y-3">
+              {error ? <p className={`${card} text-red-300`}>{error}</p> : null}
+              <p className={card}>{t("carica.scanQr")}</p>
+              {codeEnabled ? (
+                <form onSubmit={onSubmit} className={`space-y-3 ${card}`}>
+                  <label className="block text-sm font-semibold" htmlFor="carica-code">
+                    {t("carica.codeLabel")}
+                  </label>
+                  <input
+                    id="carica-code"
+                    type="password"
+                    autoComplete="off"
+                    value={code}
+                    onChange={(e) => setCode(e.target.value)}
+                    className="w-full rounded-xl bg-white/10 px-3 py-3 text-base text-white outline-none ring-1 ring-white/10 focus:ring-2 focus:ring-white/40"
+                  />
+                  <button
+                    type="submit"
+                    disabled={pending || code.trim().length === 0}
+                    className="w-full rounded-xl bg-white px-4 py-3 text-base font-semibold text-[#111827] disabled:opacity-50"
+                  >
+                    {t("carica.enter")}
+                  </button>
+                </form>
+              ) : null}
+            </div>
+          )}
+        </div>
       </main>
     </ThemeProvider>
   );

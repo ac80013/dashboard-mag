@@ -1,7 +1,9 @@
 "use client";
 
 import { useMatchedEffect } from "@/lib/conditions";
+import { useState } from "react";
 import { MoreVertical } from "lucide-react";
+import { PhoneQrDialog } from "@/components/phone-qr-dialog";
 import type { StatPillCardProps, SensorCondition } from "./widget-types";
 import { cn } from "@/lib/utils";
 import { useEntityStateStore } from "@/stores/entity-state-store";
@@ -80,10 +82,12 @@ export function StatPillCardWidget({
   color = "amber",
   conditions,
   size = "md",
+  action,
   className,
   onMoreClick,
 }: StatPillCardProps & { className?: string; onMoreClick?: () => void }) {
   const { t } = useTranslation();
+  const [qrOpen, setQrOpen] = useState(false);
   const entity = useEntityStateStore((s) => s.states[entity_id]);
   useEntityStateStore((s) => s.updatedAt);
   const state = entity?.state as string | undefined;
@@ -114,6 +118,24 @@ export function StatPillCardWidget({
         className
       )}
     >
+      {action ? (
+        // Pillola azione: niente valore del sensore, un tocco apre il QR. In modifica il tocco serve al menu della pillola.
+        <button
+          type="button"
+          aria-disabled={!!onMoreClick}
+          onClick={() => {
+            if (!onMoreClick) setQrOpen(true);
+          }}
+          className={cn(
+            "inline-flex items-center gap-2 rounded-full border backdrop-blur-xl shadow-lg px-3.5 py-2 font-semibold",
+            "text-gray-900 dark:text-white transition active:scale-95",
+            pillClass
+          )}
+        >
+          <IconComponent className={cn("h-4 w-4 shrink-0", iconClass)} aria-hidden />
+          <span className="text-xs leading-none">{label || title}</span>
+        </button>
+      ) : (
       <div
         className={cn(
           "inline-flex items-center gap-2 rounded-full border backdrop-blur-xl shadow-lg px-3 py-1.5",
@@ -131,6 +153,10 @@ export function StatPillCardWidget({
           </span>
         </div>
       </div>
+      )}
+      {action && qrOpen ? (
+        <PhoneQrDialog target={action === "qr_music" ? "musica" : "carica"} onClose={() => setQrOpen(false)} />
+      ) : null}
       {onMoreClick && (
         <button
           type="button"

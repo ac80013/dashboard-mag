@@ -2,7 +2,7 @@ import { isAllowedHaBaseUrl } from "./ssrf-policy";
 import { readCookie, SESSION_COOKIE, verifySession } from "./session";
 import { safeEqual } from "./session";
 
-const PUBLIC_API = new Set(["/api/health", "/api/auth/login", "/api/auth/logout", "/api/pwa-icon", "/api/carica/login"]);
+const PUBLIC_API = new Set(["/api/health", "/api/auth/login", "/api/auth/logout", "/api/pwa-icon", "/api/carica/login", "/api/musica/login"]);
 
 export function normalizePath(pathname: string): string {
   if (!pathname) return "/";
@@ -27,7 +27,7 @@ export function pathnameForAuth(header: string | null | undefined): string {
 
 export function isPublicPage(pathname: string): boolean {
   const path = normalizePath(pathname);
-  return path === "/login" || path === "/carica";
+  return path === "/login" || path === "/carica" || path === "/musica";
 }
 
 export function isPublicApi(pathname: string): boolean {
