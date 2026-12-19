@@ -100,11 +100,8 @@ function OverflowList({
   );
 }
 
-/** In orizzontale ne stanno in fila fino a questo numero; le altre vanno nella lista «+N». */
-const LANDSCAPE_INLINE = 4;
-
 /**
- * Stat pills pinned to the top bar. Landscape: the first four in a row, the others behind a "+N" chip.
+ * Stat pills pinned to the top bar. Landscape: every pill in a row.
  * Portrait: the first pill plus a "+N" chip that lists the others.
  */
 export function HeaderStatPills({
@@ -117,27 +114,26 @@ export function HeaderStatPills({
   onOpenMenu: (widgetId: string, anchor: TileMenuAnchor) => void;
 }) {
   const { t } = useTranslation();
-  const [overflow, setOverflow] = useState<{ anchor: TileMenuAnchor; kind: "portrait" | "landscape" } | null>(null);
+  const [overflow, setOverflow] = useState<{ anchor: TileMenuAnchor } | null>(null);
   const closeOverflow = useCallback(() => setOverflow(null), []);
   if (pills.length === 0) return null;
   const restPortrait = pills.slice(1);
-  const restLandscape = pills.slice(LANDSCAPE_INLINE);
   const chipClass = cn(
     "h-11 min-w-11 shrink-0 items-center justify-center rounded-full border px-2 text-sm font-semibold tabular-nums",
     "border-[rgba(17,24,39,0.12)] bg-white/90 text-gray-800 dark:border-white/15 dark:bg-[#1b1a21] dark:text-gray-100",
     chipFocusClass
   );
-  const chip = (kind: "portrait" | "landscape", count: number, visibility: string) => (
+  const chip = (count: number) => (
     <button
       type="button"
       onClick={(e) => {
         const anchor = anchorFromElement(e.currentTarget);
-        setOverflow((cur) => (cur ? null : { anchor, kind }));
+        setOverflow((cur) => (cur ? null : { anchor }));
       }}
       aria-haspopup="menu"
-      aria-expanded={overflow?.kind === kind}
+      aria-expanded={overflow != null}
       aria-label={t("tileMenu.moreInTopbar").replace("{n}", String(count))}
-      className={cn(chipClass, visibility)}
+      className={cn(chipClass, "hidden portrait:flex")}
     >
       +{count}
     </button>
@@ -151,15 +147,14 @@ export function HeaderStatPills({
           widget={w}
           editMode={editMode}
           onOpenMenu={onOpenMenu}
-          className={cn(i > 0 && "portrait:hidden", i >= LANDSCAPE_INLINE && "hidden")}
+          className={i > 0 ? "portrait:hidden" : undefined}
         />
       ))}
-      {restPortrait.length > 0 ? chip("portrait", restPortrait.length, "hidden portrait:flex") : null}
-      {restLandscape.length > 0 ? chip("landscape", restLandscape.length, "flex portrait:hidden") : null}
+      {restPortrait.length > 0 ? chip(restPortrait.length) : null}
       {overflow && (
         <OverflowList
           anchor={overflow.anchor}
-          pills={overflow.kind === "portrait" ? restPortrait : restLandscape}
+          pills={restPortrait}
           editMode={editMode}
           onOpenMenu={onOpenMenu}
           onClose={closeOverflow}

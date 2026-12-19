@@ -1,8 +1,16 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.7.1).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.7.2).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.7.2]
+
+Tutte le pillole in alto, in fila, fino a 10.
+
+### Correzioni
+
+- **Pillole in alto in orizzontale**: tornano tutte in fila (nella 3.7.1 dalla quinta in poi finivano dietro «+N»).
 
 ## [3.7.1]
 
@@ -10,7 +18,7 @@ Più di 4 pillole in alto.
 
 ### Correzioni
 
-- **Pillole nella barra in alto**: il limite passa da 4 a **10**. In orizzontale le prime 4 restano in fila e le altre stanno dietro il pulsante «+N»; in verticale la prima è in vista e le altre dietro «+N».
+- **Pillole nella barra in alto**: il limite passa da 4 a **10**. In orizzontale sono **tutte in fila**, come prima; in verticale la prima è in vista e le altre dietro «+N».
 
 ## [3.7.0]
 
