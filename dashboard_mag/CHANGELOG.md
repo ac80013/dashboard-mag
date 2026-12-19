@@ -1,8 +1,18 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.5.1).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.0).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.6.0]
+
+Pagina «Carica» per aggiungere o togliere foto e video del salvaschermo dal telefono, solo dalla rete di casa.
+
+### Novità
+
+- **Carica dal telefono**: apri `http://IP-DI-HOME-ASSISTANT:3000/carica` dal telefono collegato al Wi-Fi di casa, scrivi il **codice di caricamento** e puoi aggiungere o eliminare foto e video del salvaschermo (cartella media/screensaver). Il codice si imposta nelle opzioni dell'add-on (`upload_code`, almeno 4 caratteri) ed è diverso dalla password della dashboard: **non apre nient'altro** (né dashboard, né impostazioni, né comandi della casa). Se `upload_code` è vuoto la pagina resta spenta. Non serve aprire nulla verso internet: la porta 3000 resta solo in rete locale. Cambiando il codice, i telefoni già collegati devono rimetterlo.
+- Il limite di caricamento della porta 3000 sale a 160 MB, in linea con i video da 150 MB.
+- In Impostazioni → Salvaschermo → Cartella compare l'indirizzo da usare dal telefono.
 
 ## [3.5.1]
 

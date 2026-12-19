@@ -1,5 +1,5 @@
 name: Dashboard MAG
-version: "3.5.1"
+version: "3.6.0"
 slug: dashboard_mag
 description: Dashboard touch per Home Assistant - MAG Smart Home
 url: https://github.com/ac80013/dashboard-mag
@@ -20,10 +20,11 @@ map:
 ports:
   3000/tcp: 3000
 ports_description:
-  3000/tcp: Accesso tablet in rete locale. Richiede la password della dashboard.
+  3000/tcp: Accesso in rete locale. La dashboard richiede la password; la pagina /carica (solo foto del salvaschermo) richiede il codice di caricamento.
 options:
   app_secret: ""
   dashboard_password: ""
+  upload_code: ""
   pexels_api_key: ""
   immich_url: ""
   immich_api_key: ""
@@ -33,6 +34,7 @@ options:
 schema:
   app_secret: password
   dashboard_password: password
+  upload_code: password?
   pexels_api_key: str?
   immich_url: str?
   immich_api_key: password?

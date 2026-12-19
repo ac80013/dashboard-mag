@@ -4,7 +4,7 @@ import { readFile, stat, unlink } from "node:fs/promises";
 import { Readable } from "node:stream";
 import path from "node:path";
 import sharp from "sharp";
-import { requireApiAuth } from "@/lib/require-api-auth";
+import { requireApiAuthOrUpload } from "@/lib/require-api-auth";
 import { getScreensaverPhotoDir, isSafePhotoName, isVideoName, videoContentType } from "@/lib/screensaver-folder";
 
 export const dynamic = "force-dynamic";
@@ -49,7 +49,7 @@ async function serveVideo(request: Request, file: string, name: string): Promise
 
 /** Restituisce una foto della cartella, ridimensionata per il tablet (parametro w = lato massimo). */
 export async function GET(request: Request) {
-  const denied = await requireApiAuth(request);
+  const denied = await requireApiAuthOrUpload(request);
   if (denied) return denied;
   const url = new URL(request.url);
   const name = url.searchParams.get("name");
@@ -85,7 +85,7 @@ export async function GET(request: Request) {
 
 /** Elimina una foto dalla cartella. */
 export async function DELETE(request: Request) {
-  const denied = await requireApiAuth(request);
+  const denied = await requireApiAuthOrUpload(request);
   if (denied) return denied;
   // Senza PIN: il cliente può gestire le foto del salvaschermo dalla pagina Personalizza.
   const name = new URL(request.url).searchParams.get("name");

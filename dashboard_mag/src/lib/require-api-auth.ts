@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { requestIsAuthorized } from "./auth-policy";
+import { uploadAuthorized } from "./upload-session";
 import { SESSION_AUTH_HEADER, SESSION_AUTH_VALUE, unauthorizedLoginLocation } from "./session-redirect";
 
 async function requestFromIncomingHeaders(): Promise<Request> {
@@ -23,4 +24,13 @@ export async function requireApiAuth(request?: Request): Promise<NextResponse | 
     { error: "Unauthorized" },
     { status: 401, headers: { [SESSION_AUTH_HEADER]: SESSION_AUTH_VALUE } }
   );
+}
+
+/**
+ * Come requireApiAuth, ma accetta anche l'accesso «solo caricamento» del telefono (pagina /carica).
+ * Da usare SOLO nelle API delle foto del salvaschermo.
+ */
+export async function requireApiAuthOrUpload(request: Request): Promise<NextResponse | null> {
+  if (uploadAuthorized(request)) return null;
+  return requireApiAuth(request);
 }

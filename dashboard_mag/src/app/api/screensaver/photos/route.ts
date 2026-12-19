@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { mkdir, readdir, stat, writeFile, access } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { requireApiAuth } from "@/lib/require-api-auth";
+import { requireApiAuthOrUpload } from "@/lib/require-api-auth";
 import {
   getScreensaverPhotoDir,
   hasMediaExtension,
@@ -21,7 +21,7 @@ export type ScreensaverPhotoInfo = { name: string; size: number; version: number
 
 /** Elenco delle foto nella cartella del salvaschermo. */
 export async function GET(request: Request) {
-  const denied = await requireApiAuth(request);
+  const denied = await requireApiAuthOrUpload(request);
   if (denied) return denied;
   const dir = getScreensaverPhotoDir();
   try {
@@ -57,7 +57,7 @@ async function exists(file: string): Promise<boolean> {
 
 /** Carica una o più foto nella cartella (campo "file"). */
 export async function POST(request: Request) {
-  const denied = await requireApiAuth(request);
+  const denied = await requireApiAuthOrUpload(request);
   if (denied) return denied;
   // Senza PIN: il cliente può gestire le foto del salvaschermo dalla pagina Personalizza.
   const dir = getScreensaverPhotoDir();

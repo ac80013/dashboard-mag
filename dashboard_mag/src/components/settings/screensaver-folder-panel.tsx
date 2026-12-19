@@ -31,7 +31,7 @@ async function shrinkIfLarge(file: File): Promise<File> {
 }
 
 /** Gestione delle foto nella cartella media/screensaver: caricamento, elenco ed eliminazione. */
-export function ScreensaverFolderPanel() {
+export function ScreensaverFolderPanel({ phoneHint = false }: { phoneHint?: boolean } = {}) {
   const { t } = useTranslation();
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [dir, setDir] = useState("");
@@ -175,6 +175,11 @@ export function ScreensaverFolderPanel() {
         {t("settings.screensaver.folder.hint")}
         {dir ? <span className="block font-mono">{dir}</span> : null}
       </p>
+      {phoneHint ? (
+        <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
+          {t("settings.screensaver.folder.phoneHint")}
+        </p>
+      ) : null}
     </div>
   );
 }

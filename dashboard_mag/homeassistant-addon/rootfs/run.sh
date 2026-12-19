@@ -6,6 +6,7 @@ OPTIONS_FILE=/data/options.json
 if [ -f "$OPTIONS_FILE" ]; then
   APP_SECRET=$(jq -r '.app_secret // empty' "$OPTIONS_FILE")
   DASHBOARD_PASSWORD=$(jq -r '.dashboard_password // empty' "$OPTIONS_FILE")
+  UPLOAD_CODE=$(jq -r '.upload_code // empty' "$OPTIONS_FILE")
   PEXELS_API_KEY=$(jq -r '.pexels_api_key // empty' "$OPTIONS_FILE")
   IMMICH_URL=$(jq -r '.immich_url // empty' "$OPTIONS_FILE")
   IMMICH_API_KEY=$(jq -r '.immich_api_key // empty' "$OPTIONS_FILE")
@@ -15,6 +16,7 @@ if [ -f "$OPTIONS_FILE" ]; then
 else
   APP_SECRET=""
   DASHBOARD_PASSWORD=""
+  UPLOAD_CODE=""
   PEXELS_API_KEY=""
   IMMICH_URL=""
   IMMICH_API_KEY=""
@@ -54,6 +56,9 @@ export HA_ADDON="1"
 export DATABASE_URL="${DATABASE_URL:-file:/data/app.db}"
 export UPLOAD_DIR="${UPLOAD_DIR:-/data/uploads}"
 export NEXT_PUBLIC_DEFAULT_LANGUAGE="$DEFAULT_LANGUAGE"
+if [ -n "$UPLOAD_CODE" ] && [ "$UPLOAD_CODE" != "null" ]; then
+  export UPLOAD_CODE
+fi
 if [ -n "$PEXELS_API_KEY" ] && [ "$PEXELS_API_KEY" != "null" ]; then
   export PEXELS_API_KEY
 fi

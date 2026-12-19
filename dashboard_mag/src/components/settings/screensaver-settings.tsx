@@ -715,7 +715,7 @@ export function ScreensaverSettings({
                 />
               </div>
 
-              {mediaSource === "folder" ? <ScreensaverFolderPanel /> : null}
+              {mediaSource === "folder" ? <ScreensaverFolderPanel phoneHint /> : null}
 
               {mediaSource === "custom" ? (
                 <div className="mt-2 space-y-2">

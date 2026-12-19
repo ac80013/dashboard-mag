@@ -63,6 +63,11 @@ export function AuthFetchGuard() {
       }
       const response = await original(input, outgoing);
       if (isSessionExpiredResponse(response.status, response.headers.get(SESSION_AUTH_HEADER))) {
+        // Pagina del telefono: si ricarica e chiede di nuovo il codice, senza portare alla dashboard.
+        if (window.location.pathname.endsWith("/carica")) {
+          window.location.reload();
+          return response;
+        }
         redirectToLoginOnce(
           {
             pathname: window.location.pathname,

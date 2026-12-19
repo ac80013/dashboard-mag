@@ -24,6 +24,7 @@ La prima installazione compila il progetto sul dispositivo e può richiedere div
 |---|---|
 | `app_secret` | Facoltativa. Chiave di cifratura (minimo 32 caratteri). Se vuota ne viene generata una stabile e salvata nei dati dell'app. Se la cambi devi salvare di nuovo la connessione a Home Assistant. |
 | `dashboard_password` | Facoltativa. Password per l'accesso diretto dalla porta 3000 (vedi **Schermo intero**). Se è vuota ne viene usata una interna casuale, quindi l'accesso diretto resta bloccato. Dal menu laterale di Home Assistant non viene mai chiesta. |
+| `upload_code` | Facoltativo. Codice (minimo 4 caratteri) per la pagina `http://IP-DI-HOME-ASSISTANT:3000/carica`, da cui dal telefono, con il Wi-Fi di casa, si aggiungono o tolgono foto e video del salvaschermo. Non dà accesso a nient'altro. Se è vuoto la pagina resta spenta. Non aprire la porta 3000 su internet. |
 | `pexels_api_key` | Facoltativa. Chiave [Pexels](https://www.pexels.com/api/) per foto e video del salvaschermo. |
 | `immich_url` | Facoltativa. URL di Immich (es. `http://192.168.1.50:2283`). Ha la precedenza su quello salvato nel browser. |
 | `immich_api_key` | Facoltativa. Chiave API di Immich per il salvaschermo. |
