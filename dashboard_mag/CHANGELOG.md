@@ -1,8 +1,17 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.2).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.6.3).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.6.3]
+
+Correzione: il caricamento di foto e video del salvaschermo dava «Controlla che la cartella sia scrivibile».
+
+### Correzioni
+
+- **Cartella del salvaschermo nell'add-on**: l'add-on non aveva accesso alla cartella `media` di Home Assistant, quindi non poteva salvare i file. Ora la cartella `media` è collegata (`media:rw`) e l'app può scriverci: foto e video vanno in `media/screensaver` (visibile anche da Samba). Se per qualche motivo `media` non è disponibile usa `/data/screensaver`, che resta salvata.
+- Dopo l'aggiornamento Home Assistant può chiedere di **aggiornare** l'add-on (nuovo accesso alla cartella `media`): fallo da Impostazioni → App → Dashboard MAG.
 
 ## [3.6.2]
 

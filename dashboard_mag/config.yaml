@@ -1,5 +1,5 @@
 name: Dashboard MAG
-version: "3.6.2"
+version: "3.6.3"
 slug: dashboard_mag
 description: Dashboard touch per Home Assistant - MAG Smart Home
 url: https://github.com/ac80013/dashboard-mag
@@ -17,6 +17,7 @@ panel_admin: false
 homeassistant_api: true
 map:
   - homeassistant_config:rw
+  - media:rw
 ports:
   3000/tcp: 3000
 ports_description:

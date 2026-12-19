@@ -81,6 +81,18 @@ fi
 
 mkdir -p /data/uploads /run/nginx
 
+# Foto e video del salvaschermo: cartella "media/screensaver" di Home Assistant (serve "media:rw" tra i "map").
+# Se la cartella media non c'e', uso /data/screensaver (resta salvata). In entrambi i casi l'app (uid 1001) deve poterci scrivere.
+if [ -d /media ]; then
+  SCREENSAVER_DIR=/media/screensaver
+else
+  SCREENSAVER_DIR=/data/screensaver
+fi
+mkdir -p "$SCREENSAVER_DIR" 2>/dev/null || true
+chown -R 1001:1001 "$SCREENSAVER_DIR" 2>/dev/null || true
+export SCREENSAVER_PHOTO_DIR="$SCREENSAVER_DIR"
+echo "[addon] Cartella salvaschermo: $SCREENSAVER_DIR"
+
 # Card per le Plance di Home Assistant: la copio nella cartella www di Home Assistant.
 # Serve "homeassistant_config:rw" tra i "map" del config.yaml. Lo stato resta in /data/ha-card.json.
 CARD_SRC=/app/public/ha/dashboard-mag-card.js
