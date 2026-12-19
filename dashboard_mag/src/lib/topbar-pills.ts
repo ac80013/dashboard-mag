@@ -13,7 +13,7 @@ import {
 } from "./tile-position-storage";
 
 export const TOPBAR_PILL_TYPE = "stat_pill_card";
-export const TOPBAR_PILL_MAX = 4;
+export const TOPBAR_PILL_MAX = 10;
 
 export type TopbarPillFields = {
   id: string;

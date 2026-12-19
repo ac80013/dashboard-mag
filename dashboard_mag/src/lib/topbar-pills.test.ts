@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canPinMore, ensureGridPosition, moveToGrid, moveToTopbar, topbarPills } from "./topbar-pills";
+import { TOPBAR_PILL_MAX, canPinMore, ensureGridPosition, moveToGrid, moveToTopbar, topbarPills } from "./topbar-pills";
 import { defaultTileSize, resolveTilePosition, tileRectsCollide } from "./tile-placement";
 
 type W = {
@@ -25,13 +25,15 @@ describe("moveToTopbar", () => {
     expect(w.find((x) => x.id === "b")?.placement).toBeUndefined();
   });
 
-  it("refuses a fifth pill", () => {
-    let w: W[] = ["a", "b", "c", "d", "e"].map((id) => pill(id));
-    for (const id of ["a", "b", "c", "d"]) w = moveToTopbar(w, id);
+  it("allows more than four pills, up to the maximum", () => {
+    const names = Array.from({ length: TOPBAR_PILL_MAX + 1 }, (_, i) => `p${i}`);
+    let w: W[] = names.map((id) => pill(id));
+    for (const id of names.slice(0, TOPBAR_PILL_MAX)) w = moveToTopbar(w, id);
+    expect(ids(w).length).toBe(TOPBAR_PILL_MAX);
+    expect(TOPBAR_PILL_MAX).toBeGreaterThan(4);
     expect(canPinMore(w)).toBe(false);
-    const full = moveToTopbar(w, "e");
+    const full = moveToTopbar(w, names[TOPBAR_PILL_MAX]);
     expect(full).toBe(w);
-    expect(ids(full)).toEqual(["a", "b", "c", "d"]);
   });
 
   it("honours a custom max", () => {

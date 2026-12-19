@@ -100,8 +100,11 @@ function OverflowList({
   );
 }
 
+/** In orizzontale ne stanno in fila fino a questo numero; le altre vanno nella lista «+N». */
+const LANDSCAPE_INLINE = 4;
+
 /**
- * Stat pills pinned to the top bar. Landscape: every pill in a row.
+ * Stat pills pinned to the top bar. Landscape: the first four in a row, the others behind a "+N" chip.
  * Portrait: the first pill plus a "+N" chip that lists the others.
  */
 export function HeaderStatPills({
@@ -114,10 +117,31 @@ export function HeaderStatPills({
   onOpenMenu: (widgetId: string, anchor: TileMenuAnchor) => void;
 }) {
   const { t } = useTranslation();
-  const [overflowAnchor, setOverflowAnchor] = useState<TileMenuAnchor | null>(null);
-  const closeOverflow = useCallback(() => setOverflowAnchor(null), []);
+  const [overflow, setOverflow] = useState<{ anchor: TileMenuAnchor; kind: "portrait" | "landscape" } | null>(null);
+  const closeOverflow = useCallback(() => setOverflow(null), []);
   if (pills.length === 0) return null;
-  const rest = pills.slice(1);
+  const restPortrait = pills.slice(1);
+  const restLandscape = pills.slice(LANDSCAPE_INLINE);
+  const chipClass = cn(
+    "h-11 min-w-11 shrink-0 items-center justify-center rounded-full border px-2 text-sm font-semibold tabular-nums",
+    "border-[rgba(17,24,39,0.12)] bg-white/90 text-gray-800 dark:border-white/15 dark:bg-[#1b1a21] dark:text-gray-100",
+    chipFocusClass
+  );
+  const chip = (kind: "portrait" | "landscape", count: number, visibility: string) => (
+    <button
+      type="button"
+      onClick={(e) => {
+        const anchor = anchorFromElement(e.currentTarget);
+        setOverflow((cur) => (cur ? null : { anchor, kind }));
+      }}
+      aria-haspopup="menu"
+      aria-expanded={overflow?.kind === kind}
+      aria-label={t("tileMenu.moreInTopbar").replace("{n}", String(count))}
+      className={cn(chipClass, visibility)}
+    >
+      +{count}
+    </button>
+  );
 
   return (
     <div data-header-stat-pills className="flex h-0 shrink-0 items-center gap-3">
@@ -127,32 +151,15 @@ export function HeaderStatPills({
           widget={w}
           editMode={editMode}
           onOpenMenu={onOpenMenu}
-          className={i > 0 ? "portrait:hidden" : undefined}
+          className={cn(i > 0 && "portrait:hidden", i >= LANDSCAPE_INLINE && "hidden")}
         />
       ))}
-      {rest.length > 0 && (
-        <button
-          type="button"
-          onClick={(e) => {
-            const anchor = anchorFromElement(e.currentTarget);
-            setOverflowAnchor((cur) => (cur ? null : anchor));
-          }}
-          aria-haspopup="menu"
-          aria-expanded={overflowAnchor != null}
-          aria-label={t("tileMenu.moreInTopbar").replace("{n}", String(rest.length))}
-          className={cn(
-            "hidden h-11 min-w-11 shrink-0 items-center justify-center rounded-full border px-2 text-sm font-semibold tabular-nums portrait:flex",
-            "border-[rgba(17,24,39,0.12)] bg-white/90 text-gray-800 dark:border-white/15 dark:bg-[#1b1a21] dark:text-gray-100",
-            chipFocusClass
-          )}
-        >
-          +{rest.length}
-        </button>
-      )}
-      {overflowAnchor && (
+      {restPortrait.length > 0 ? chip("portrait", restPortrait.length, "hidden portrait:flex") : null}
+      {restLandscape.length > 0 ? chip("landscape", restLandscape.length, "flex portrait:hidden") : null}
+      {overflow && (
         <OverflowList
-          anchor={overflowAnchor}
-          pills={rest}
+          anchor={overflow.anchor}
+          pills={overflow.kind === "portrait" ? restPortrait : restLandscape}
           editMode={editMode}
           onOpenMenu={onOpenMenu}
           onClose={closeOverflow}
