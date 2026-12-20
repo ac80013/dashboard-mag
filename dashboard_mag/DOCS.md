@@ -122,7 +122,7 @@ Un utente non amministratore vede soltanto le plance, non le impostazioni di Hom
 
 Dentro l'app Companion di Home Assistant (nel pannello dell'add-on e nella plancia con la card Dashboard MAG) sopra la dashboard c'è la barra con il titolo e il pulsante del menu. Dashboard MAG la nasconde da sola dentro l'app Companion, così la dashboard sale a occupare tutto lo schermo; resta nascosta anche quando esci dall'app e rientri. Nella plancia la dashboard è alta lo schermo meno le barre di Android (stato in alto, navigazione in basso), con la barra di Home Assistant nascosta o visibile: il fondo non finisce mai sotto lo schermo.
 
-In **Impostazioni → Interazione e tablet → Barra di Home Assistant** (la riga compare solo dentro Home Assistant) puoi scegliere se nasconderla o no per questo dispositivo. Con la barra nascosta lo stesso punto ha il pulsante **Apri menu di Home Assistant**, per andare alle altre pagine. Dal link: `?habar=hide` la nasconde, `?habar=show` la lascia, `?habar=auto` torna alla scelta automatica (nascosta solo nell'app Companion).
+In **Impostazioni → Interazione e tablet → Barra di Home Assistant** (la riga compare solo dentro Home Assistant) puoi scegliere se nasconderla o no per questo dispositivo. Con la barra nascosta lo stesso punto ha il pulsante **Apri menu di Home Assistant**, per andare alle altre pagine. Insieme alla barra in alto si nasconde anche il **menu laterale** di Home Assistant (come «Nascondi sempre la barra laterale» del profilo; se l'avevi già nascosto tu non lo tocca, e spegnendo l'impostazione lo rimette com'era). Dal link: `?habar=hide` la nasconde, `?habar=show` la lascia, `?habar=auto` torna alla scelta automatica (nascosta solo nell'app Companion).
 
 ## Schermo intero
 

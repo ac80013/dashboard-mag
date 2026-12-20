@@ -1,8 +1,17 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 19 dicembre 2026 (versione 3.7.3).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 20 dicembre 2026 (versione 3.7.4).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.7.4]
+
+Barra e menu di Home Assistant non rispuntano più.
+
+### Correzioni
+
+- **Barra laterale di Home Assistant nascosta**: dentro l'app, con «Barra di Home Assistant» attiva, la dashboard nasconde anche il menu laterale (come «Nascondi sempre la barra laterale» nel profilo di Home Assistant). Prima la sua assenza dipendeva dallo schermo intero, che Android toglie ogni tanto: ora resta nascosta anche quando lo schermo intero finisce. Se l'avevi già nascosta tu dal profilo non la tocca; spegnendo l'impostazione la rimette com'era.
+- **Barra in alto**: se Home Assistant si ridisegna (riconnessione, plancia aggiornata) e perde la regola che la nasconde, la dashboard la rimette entro 3 secondi, senza aspettare di uscire e rientrare dall'app.
 
 ## [3.7.3]
 

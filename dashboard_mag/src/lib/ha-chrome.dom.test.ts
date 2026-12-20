@@ -12,7 +12,10 @@ import {
   isCompanionApp,
   openHaMenu,
   resolveHideHaBar,
+  HA_DOCKED_SIDEBAR_KEY,
+  HA_SIDEBAR_PREV_KEY,
   setHaBarHidden,
+  setHaSidebarHidden,
 } from "./ha-chrome";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -37,7 +40,7 @@ function haFixture(options: { header?: boolean; between?: boolean } = {}) {
   if (between) root.appendChild(document.createElement("div"));
   const frame = document.createElement("iframe");
   root.appendChild(frame);
-  const win = { frameElement: frame, document, CustomEvent } as unknown as Window;
+  const win = { frameElement: frame, document, CustomEvent, localStorage: window.localStorage } as unknown as Window;
   return { page, host, root, bar, frame, win };
 }
 
@@ -155,6 +158,59 @@ describe("menu di Home Assistant", () => {
   });
 });
 
+describe("barra laterale di Home Assistant", () => {
+  function listen(fixture: ReturnType<typeof haFixture>) {
+    const docks: string[] = [];
+    fixture.page.addEventListener("hass-dock-sidebar", (ev) => {
+      docks.push((ev as CustomEvent<{ dock: string }>).detail.dock);
+      window.localStorage.setItem(HA_DOCKED_SIDEBAR_KEY, JSON.stringify((ev as CustomEvent<{ dock: string }>).detail.dock));
+    });
+    return docks;
+  }
+
+  it("la nasconde una volta sola e si ricorda com'era", () => {
+    const fixture = haFixture();
+    const docks = listen(fixture);
+    window.localStorage.setItem(HA_DOCKED_SIDEBAR_KEY, JSON.stringify("docked"));
+    expect(setHaSidebarHidden(true, fixture.win)).toBe(true);
+    expect(setHaSidebarHidden(true, fixture.win)).toBe(true);
+    expect(docks).toEqual(["always_hidden"]);
+    expect(window.localStorage.getItem(HA_SIDEBAR_PREV_KEY)).toBe("docked");
+    // Tornando indietro la rimette com'era
+    expect(setHaSidebarHidden(false, fixture.win)).toBe(true);
+    expect(docks).toEqual(["always_hidden", "docked"]);
+    expect(window.localStorage.getItem(HA_SIDEBAR_PREV_KEY)).toBeNull();
+  });
+
+  it("se era già nascosta dal profilo di Home Assistant non la tocca, né ora né dopo", () => {
+    const fixture = haFixture();
+    const docks = listen(fixture);
+    window.localStorage.setItem(HA_DOCKED_SIDEBAR_KEY, JSON.stringify("always_hidden"));
+    setHaSidebarHidden(true, fixture.win);
+    setHaSidebarHidden(false, fixture.win);
+    expect(docks).toEqual([]);
+  });
+
+  it("se l'hai cambiata tu dopo, non la rimette a forza", () => {
+    const fixture = haFixture();
+    const docks = listen(fixture);
+    setHaSidebarHidden(true, fixture.win);
+    window.localStorage.setItem(HA_DOCKED_SIDEBAR_KEY, JSON.stringify("docked"));
+    setHaSidebarHidden(false, fixture.win);
+    expect(docks).toEqual(["always_hidden"]);
+    expect(window.localStorage.getItem(HA_SIDEBAR_PREV_KEY)).toBeNull();
+  });
+
+  it("senza scelta precedente la rimette fissa; fuori da Home Assistant non fa niente", () => {
+    const fixture = haFixture();
+    const docks = listen(fixture);
+    setHaSidebarHidden(true, fixture.win);
+    setHaSidebarHidden(false, fixture.win);
+    expect(docks).toEqual(["always_hidden", "docked"]);
+    expect(setHaSidebarHidden(true, { frameElement: null, CustomEvent, localStorage: window.localStorage } as unknown as Window)).toBe(false);
+  });
+});
+
 describe("controllo che applica l'impostazione", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -188,6 +244,32 @@ describe("controllo che applica l'impostazione", () => {
       document.dispatchEvent(new Event("visibilitychange"));
     });
     expect(fixture.root.getElementById(HA_CHROME_STYLE_ID)).not.toBeNull();
+  });
+
+  it("se Home Assistant si ridisegna e perde la regola, entro pochi secondi torna da sola", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(ANDROID);
+    const fixture = haFixture();
+    embed(fixture);
+    vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    act(() => root.render(createElement(HaChromeController)));
+    expect(fixture.root.getElementById(HA_CHROME_STYLE_ID)).not.toBeNull();
+    fixture.root.getElementById(HA_CHROME_STYLE_ID)?.remove();
+    act(() => {
+      vi.advanceTimersByTime(3100);
+    });
+    expect(fixture.root.getElementById(HA_CHROME_STYLE_ID)).not.toBeNull();
+  });
+
+  it("dentro l'app nasconde anche la barra laterale di Home Assistant", () => {
+    vi.spyOn(window.navigator, "userAgent", "get").mockReturnValue(ANDROID);
+    const fixture = haFixture();
+    embed(fixture);
+    const docks: string[] = [];
+    fixture.page.addEventListener("hass-dock-sidebar", (ev) => {
+      docks.push((ev as CustomEvent<{ dock: string }>).detail.dock);
+    });
+    act(() => root.render(createElement(HaChromeController)));
+    expect(docks).toEqual(["always_hidden"]);
   });
 
   it("in un browser la barra resta, salvo scelta di questo dispositivo", async () => {

@@ -190,6 +190,61 @@ export function openHaMenu(win: Window = window): boolean {
   }
 }
 
+/** Dove Home Assistant ricorda, per questo browser, se la barra laterale è fissa, automatica o sempre nascosta. */
+export const HA_DOCKED_SIDEBAR_KEY = "dockedSidebar";
+/** Valore che aveva la barra laterale prima che la nascondesse la dashboard (vuoto = nessuna scelta): serve a rimetterla com'era. */
+export const HA_SIDEBAR_PREV_KEY = "dashboard.haSidebarPrev";
+
+function readDocked(win: Window): string | null {
+  try {
+    const hostWin = (win.frameElement as Element | null)?.ownerDocument?.defaultView ?? win;
+    const raw = hostWin.localStorage.getItem(HA_DOCKED_SIDEBAR_KEY);
+    if (raw == null) return null;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return typeof parsed === "string" ? parsed : raw;
+    } catch {
+      return raw;
+    }
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Barra laterale di Home Assistant (l'elenco delle pagine a sinistra): la nasconde per sempre, come
+ * «Nascondi sempre la barra laterale» nel profilo di Home Assistant, e la rimette com'era se si torna indietro.
+ * Non dipende dallo schermo intero, quindi resta nascosta anche quando Android lo toglie.
+ * Se l'avevi già nascosta tu dal profilo non la tocca, né ora né dopo. Risponde true se ha trovato Home Assistant.
+ */
+export function setHaSidebarHidden(hide: boolean, win: Window = window): boolean {
+  try {
+    const target: Element | null = findHaPanel(win)?.host ?? findHaCard(win)?.card ?? null;
+    if (!target) return false;
+    const mine = win.localStorage;
+    const send = (dock: string) => {
+      // L'evento si crea con l'ambiente di questa pagina: Home Assistant lo riceve da un'altra pagina senza problemi.
+      const EventCtor = (win as unknown as { CustomEvent: typeof CustomEvent }).CustomEvent;
+      target.dispatchEvent(new EventCtor("hass-dock-sidebar", { bubbles: true, composed: true, detail: { dock } }));
+    };
+    const current = readDocked(win);
+    const remembered = mine.getItem(HA_SIDEBAR_PREV_KEY);
+    if (hide) {
+      if (current === "always_hidden") return true;
+      if (remembered == null) mine.setItem(HA_SIDEBAR_PREV_KEY, current ?? "");
+      send("always_hidden");
+      return true;
+    }
+    if (remembered == null) return true;
+    // La si rimette com'era solo se è ancora come l'ha lasciata la dashboard.
+    if (current === "always_hidden") send(remembered || "docked");
+    mine.removeItem(HA_SIDEBAR_PREV_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Questa pagina sta dentro Home Assistant (pannello dell'add-on o card di una plancia)? */
 export function insideHa(win: Window = window): boolean {
   return findHaPanel(win) != null || findHaCard(win) != null;
