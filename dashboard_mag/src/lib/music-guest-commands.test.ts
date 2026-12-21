@@ -9,8 +9,26 @@ describe("comandi del telefono (QR musica)", () => {
     }
   });
 
-  it("non ammette configurazione, coda da svuotare o preferiti", () => {
-    for (const c of ["config/players/get", "player_queues/clear", "player_queues/delete_item", "music/favorites/add_item", "config/providers/save", "", 42, null]) {
+  it("ammette anche coda, casuale/ripeti, sfogliare i preferiti e il muto", () => {
+    for (const c of [
+      "player_queues/items",
+      "player_queues/delete_item",
+      "player_queues/play_index",
+      "player_queues/shuffle",
+      "player_queues/repeat",
+      "player_queues/seek",
+      "players/cmd/volume_mute",
+      "music/radios/library_items",
+      "music/albums/library_items",
+      "music/artists/library_items",
+      "music/tracks/library_items",
+    ]) {
+      expect(isMusicGuestCommand(c)).toBe(true);
+    }
+  });
+
+  it("non ammette configurazione, coda da svuotare o preferiti da cambiare", () => {
+    for (const c of ["config/players/get", "player_queues/clear", "player_queues/move_item", "music/favorites/add_item", "config/providers/save", "", 42, null]) {
       expect(isMusicGuestCommand(c)).toBe(false);
     }
   });

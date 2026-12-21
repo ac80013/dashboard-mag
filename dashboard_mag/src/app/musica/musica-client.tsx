@@ -1,11 +1,35 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, Loader2, Music2, Pause, Play, Plus, Search, SkipBack, SkipForward, Speaker, Volume2, X } from "lucide-react";
+import {
+  Check,
+  Ellipsis,
+  ListEnd,
+  ListMusic,
+  ListStart,
+  Loader2,
+  Music2,
+  Pause,
+  Play,
+  Plus,
+  Radio,
+  Repeat,
+  Repeat1,
+  Search,
+  Shuffle,
+  SkipBack,
+  SkipForward,
+  Speaker,
+  Trash2,
+  Users,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
 import { ThemeProvider } from "@/components/theme-provider";
 import { useTranslation } from "@/hooks/use-translation";
 import { withBasePath } from "@/lib/base-path";
-import { getItemImageUrl, type MASearchItemImage } from "@/lib/music-item-image";
+import { musicImageCandidates } from "@/lib/music-item-image";
 import { isGroupedUnder, leaderOf, parsePlayerGroups, type MaPlayerGroupInfo } from "@/lib/ma-grouping";
 import { describeNowPlaying } from "@/lib/music-now-playing";
 import { cn } from "@/lib/utils";
@@ -71,10 +95,8 @@ function artistLine(item: Item): string {
   return typeof item.artist === "string" ? item.artist : "";
 }
 
-function imageSrc(item: Rec | null | undefined): string | null {
-  const raw = getItemImageUrl((item ?? null) as MASearchItemImage | null);
-  if (!raw) return null;
-  return withBasePath(`/api/music-assistant-image?${new URLSearchParams({ url: raw }).toString()}`);
+function imageSrcs(item: Rec | null | undefined): string[] {
+  return musicImageCandidates(item ?? null);
 }
 
 async function groupWith(leader: string, member: string): Promise<string | null> {
@@ -89,7 +111,12 @@ async function ungroup(leader: string, member: string): Promise<string | null> {
   return errorOf(await cmd("players/cmd/ungroup", { player_id: member }));
 }
 
-function Art({ src, className, round }: { src: string | null; className?: string; round?: boolean }) {
+function Art({ srcs, className, round }: { srcs: string[]; className?: string; round?: boolean }) {
+  const key = srcs.join("|");
+  const [failed, setFailed] = useState(0);
+  // Cambiando immagine si riparte dal primo indirizzo.
+  useEffect(() => setFailed(0), [key]);
+  const src = srcs[failed] ?? null;
   return (
     <div
       className={cn(
@@ -100,13 +127,17 @@ function Art({ src, className, round }: { src: string | null; className?: string
     >
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+        <img key={src} src={src} alt="" className="h-full w-full object-cover" loading="lazy" onError={() => setFailed((n) => n + 1)} />
       ) : (
         <Music2 className="h-1/3 w-1/3 text-white/30" aria-hidden />
       )}
     </div>
   );
 }
+
+type PlayOption = "replace" | "next" | "add";
+type Filter = "all" | "track" | "album" | "artist" | "playlist" | "radio";
+type Shelves = { recent: Item[]; playlists: Item[]; radios: Item[]; albums: Item[]; artists: Item[]; tracks: Item[] };
 
 export function MusicaClient({ enabled, allowed }: { enabled: boolean; allowed: boolean }) {
   const { t } = useTranslation();
@@ -195,21 +226,35 @@ function Player() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<Item[] | null>(null);
-  const [shelves, setShelves] = useState<{ playlists: Item[]; recent: Item[] }>({ playlists: [], recent: [] });
+  const [shelves, setShelves] = useState<Shelves>({ recent: [], playlists: [], radios: [], albums: [], artists: [], tracks: [] });
   const [volume, setVolume] = useState<number | null>(null);
   const volumeTouched = useRef(0);
   const [speakerVolumes, setSpeakerVolumes] = useState<Record<string, number>>({});
   const speakerTouched = useRef<Record<string, number>>({});
   const heroRef = useRef<HTMLElement | null>(null);
   const [heroVisible, setHeroVisible] = useState(true);
+  const [sheet, setSheet] = useState<Item | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const [queueItems, setQueueItems] = useState<Rec[]>([]);
+  const [seekValue, setSeekValue] = useState<number | null>(null);
+  const seekTouched = useRef(0);
 
   const players = useMemo(
     () => raw.filter((p) => p.available !== false && p.enabled !== false && typeof p.player_id === "string"),
     [raw]
   );
   const target = main ? leaderOf(main, groups) : null;
+
+  function showToast(message: string) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast(message);
+    toastTimer.current = setTimeout(() => setToast(null), 2200);
+  }
 
   const loadPlayers = useCallback(async () => {
     const data = await cmd("players/all");
@@ -221,6 +266,13 @@ function Player() {
     setRaw(asList(data));
     setGroups(parsePlayerGroups(data));
   }, []);
+
+  const loadQueue = useCallback(async () => {
+    if (!target) return;
+    const data = await cmd("player_queues/get", { queue_id: target });
+    if (errorOf(data)) return;
+    setQueue(resultObject(data));
+  }, [target]);
 
   // Il mini player in basso compare solo quando il lettore grande è fuori dallo schermo.
   useEffect(() => {
@@ -253,20 +305,30 @@ function Player() {
 
   useEffect(() => {
     if (!target) return;
-    let cancelled = false;
-    const load = async () => {
-      const data = await cmd("player_queues/get", { queue_id: target });
-      if (cancelled || errorOf(data)) return;
-      setQueue(resultObject(data));
-    };
     setQueue(null);
-    void load();
-    const id = setInterval(() => void load(), 3000);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, [target]);
+    setQueueItems([]);
+    void loadQueue();
+    const id = setInterval(() => void loadQueue(), 3000);
+    return () => clearInterval(id);
+  }, [target, loadQueue]);
+
+  const currentIndex = typeof queue?.current_index === "number" ? queue.current_index : 0;
+  const queueItemsCount = typeof queue?.items === "number" ? queue.items : 0;
+
+  // Prossimi brani: si caricano da quello in riproduzione in poi, solo a coda aperta.
+  const loadQueueItems = useCallback(async () => {
+    if (!target) return;
+    const data = await cmd("player_queues/items", { queue_id: target, limit: 60, offset: Math.max(0, currentIndex) });
+    if (errorOf(data)) return;
+    setQueueItems(asList(data));
+  }, [target, currentIndex]);
+
+  useEffect(() => {
+    if (!queueOpen || !target) return;
+    void loadQueueItems();
+    const id = setInterval(() => void loadQueueItems(), 5000);
+    return () => clearInterval(id);
+  }, [queueOpen, target, loadQueueItems]);
 
   // Volume dell'altoparlante o del gruppo (non mentre si muove il cursore).
   useEffect(() => {
@@ -290,16 +352,22 @@ function Player() {
     });
   }, [raw]);
 
+  // Cosa si può scegliere: recenti, playlist, radio e i preferiti. Quello che non c'è o dà errore non compare.
   useEffect(() => {
     void (async () => {
-      const [pl, rc] = await Promise.all([
-        cmd("music/playlists/library_items", { limit: 30 }),
-        cmd("music/recently_played_items", { limit: 12 }),
+      const list = async (command: string, args: Rec): Promise<Item[]> => {
+        const data = await cmd(command, args);
+        return errorOf(data) ? [] : (asList(data) as Item[]);
+      };
+      const [recent, playlists, radios, albums, artists, tracks] = await Promise.all([
+        list("music/recently_played_items", { limit: 12 }),
+        list("music/playlists/library_items", { limit: 30 }),
+        list("music/radios/library_items", { limit: 30 }),
+        list("music/albums/library_items", { favorite: true, limit: 30 }),
+        list("music/artists/library_items", { favorite: true, limit: 30 }),
+        list("music/tracks/library_items", { favorite: true, limit: 30 }),
       ]);
-      setShelves({
-        playlists: errorOf(pl) ? [] : (asList(pl) as Item[]),
-        recent: errorOf(rc) ? [] : (asList(rc) as Item[]),
-      });
+      setShelves({ recent, playlists, radios, albums, artists, tracks });
     })();
   }, []);
 
@@ -336,26 +404,39 @@ function Player() {
     return () => clearTimeout(id);
   }, [query]);
 
-  async function play(item: Item) {
+  async function play(item: Item, option: PlayOption = "replace", radioMode = false) {
     const uri = typeof item.uri === "string" ? item.uri.trim() : "";
     if (!uri || !target) return;
     setBusy(uri);
     setError(null);
     const norm = normalizeUri(uri);
-    const attempts: Rec[] = [
-      { queue_id: target, media: uri },
-      { queue_id: target, media: [uri] },
-      ...(norm !== uri ? [{ queue_id: target, media: norm }, { queue_id: target, media: [norm] }] : []),
-      { queue_id: target, media: uri, option: "replace" },
-    ];
+    const extra: Rec = radioMode ? { radio_mode: true } : {};
+    const uris = norm !== uri ? [uri, norm] : [uri];
+    const attempts: Rec[] =
+      option === "replace" && !radioMode
+        ? [
+            { queue_id: target, media: uri },
+            { queue_id: target, media: [uri] },
+            ...(norm !== uri ? [{ queue_id: target, media: norm }, { queue_id: target, media: [norm] }] : []),
+            { queue_id: target, media: uri, option: "replace" },
+          ]
+        : uris.flatMap((u) => [
+            { queue_id: target, media: u, option, ...extra },
+            { queue_id: target, media: [u], option, ...extra },
+          ]);
     let err: string | null = "";
     for (const args of attempts) {
       err = errorOf(await cmd("player_queues/play_media", args));
       if (!err) break;
     }
     if (err) setError(err);
+    else if (radioMode) showToast(t("musica.radioStarted"));
+    else if (option === "add") showToast(t("musica.added"));
+    else if (option === "next") showToast(t("musica.nextUp"));
     setBusy(null);
     void loadPlayers();
+    void loadQueue();
+    if (queueOpen) void loadQueueItems();
   }
 
   async function control(action: "previous" | "play" | "pause" | "next") {
@@ -363,6 +444,15 @@ function Player() {
     const err = errorOf(await cmd(`player_queues/${action}`, { queue_id: target }));
     if (err) setError(err);
     void loadPlayers();
+    void loadQueue();
+  }
+
+  async function queueCmd(command: string, args: Rec) {
+    if (!target) return;
+    const err = errorOf(await cmd(command, { queue_id: target, ...args }));
+    if (err) setError(err);
+    void loadQueue();
+    if (queueOpen) void loadQueueItems();
   }
 
   async function toggleGroup(playerId: string, grouped: boolean) {
@@ -371,6 +461,25 @@ function Player() {
     setError(null);
     const err = grouped ? await ungroup(target, playerId) : await groupWith(target, playerId);
     if (err) setError(err);
+    await loadPlayers();
+    setBusy(null);
+  }
+
+  async function groupAll(together: boolean) {
+    if (!target) return;
+    setBusy("all");
+    setError(null);
+    for (const p of players) {
+      const id = p.player_id as string;
+      if (id === target) continue;
+      const grouped = isGroupedUnder(id, target, groups);
+      if (together === grouped) continue;
+      const err = together ? await groupWith(target, id) : await ungroup(target, id);
+      if (err) {
+        setError(err);
+        break;
+      }
+    }
     await loadPlayers();
     setBusy(null);
   }
@@ -389,29 +498,63 @@ function Player() {
     if (err) setError(err);
   }
 
+  async function toggleMute() {
+    if (!target) return;
+    const muted = raw.find((p) => p.player_id === target)?.volume_muted === true;
+    const err = errorOf(await cmd("players/cmd/volume_mute", { player_id: target, muted: !muted }));
+    if (err) setError(err);
+    void loadPlayers();
+  }
+
   const state = typeof queue?.state === "string" ? queue.state : "idle";
   const playingNow = state === "playing";
   const current = isRec(queue?.current_item) ? (queue?.current_item as Rec) : null;
   const now = describeNowPlaying(current as never);
-  const art = imageSrc(current);
+  const art = imageSrcs(current);
   const elapsed = typeof queue?.elapsed_time === "number" ? queue.elapsed_time : 0;
   const duration = typeof current?.duration === "number" ? current.duration : 0;
-  const progress = duration > 0 ? Math.min(100, Math.max(0, (elapsed / duration) * 100)) : 0;
-  const targetName = String(raw.find((p) => p.player_id === target)?.display_name ?? raw.find((p) => p.player_id === target)?.name ?? "");
+  const shown = seekValue ?? elapsed;
+  const progress = duration > 0 ? Math.min(100, Math.max(0, (shown / duration) * 100)) : 0;
+  const shuffleOn = queue?.shuffle_enabled === true;
+  const repeatMode = typeof queue?.repeat_mode === "string" ? queue.repeat_mode.toLowerCase() : "off";
+  const targetPlayer = raw.find((p) => p.player_id === target);
+  const targetName = String(targetPlayer?.display_name ?? targetPlayer?.name ?? "");
+  const targetMuted = targetPlayer?.volume_muted === true;
   const groupCount = target ? (groups[target]?.groupChilds.length ?? 0) : 0;
+  const othersCount = Math.max(0, players.length - 1);
+
+  async function sendSeek(position: number) {
+    seekTouched.current = Date.now();
+    await queueCmd("player_queues/seek", { position: Math.round(position) });
+    setSeekValue(null);
+  }
+
+  function nextRepeat(): "off" | "all" | "one" {
+    return repeatMode === "off" ? "all" : repeatMode === "all" ? "one" : "off";
+  }
+
+  const filterTypes: { id: Filter; label: string }[] = [
+    { id: "all", label: t("musica.filterAll") },
+    { id: "track", label: t("musica.filterTracks") },
+    { id: "album", label: t("musica.filterAlbums") },
+    { id: "artist", label: t("musica.filterArtists") },
+    { id: "playlist", label: t("musica.filterPlaylists") },
+    { id: "radio", label: t("musica.filterRadios") },
+  ];
+  const visibleResults = results ? results.filter((i) => filter === "all" || i.media_type === filter) : null;
 
   function renderRow(item: Item, key: string) {
     const uri = typeof item.uri === "string" ? item.uri : "";
     const sub = [typeLabel(item.media_type, t), artistLine(item)].filter(Boolean).join(" · ");
     return (
-      <li key={key}>
+      <li key={key} className="flex items-center gap-1">
         <button
           type="button"
           disabled={!uri || !target || busy === uri}
           onClick={() => void play(item)}
-          className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition active:scale-[0.99] active:bg-white/10 disabled:opacity-60"
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 text-left transition active:scale-[0.99] active:bg-white/10 disabled:opacity-60"
         >
-          <Art src={imageSrc(item)} round={item.media_type === "artist"} className="h-14 w-14" />
+          <Art srcs={imageSrcs(item)} round={item.media_type === "artist"} className="h-14 w-14" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-semibold">{String(item.name ?? "")}</span>
             <span className="block truncate text-xs text-white/55">{sub}</span>
@@ -420,6 +563,15 @@ function Player() {
             {busy === uri ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Play className="h-4 w-4 translate-x-[1px]" aria-hidden />}
           </span>
         </button>
+        <button
+          type="button"
+          disabled={!uri || !target}
+          onClick={() => setSheet(item)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/70 active:bg-white/10 disabled:opacity-40"
+          aria-label={t("musica.moreActions")}
+        >
+          <Ellipsis className="h-5 w-5" aria-hidden />
+        </button>
       </li>
     );
   }
@@ -427,14 +579,14 @@ function Player() {
   function renderShelf(title: string, items: Item[], prefix: string, fallbackType?: string) {
     if (items.length === 0) return null;
     return (
-      <section className="mt-6">
+      <section className="mt-6" key={prefix}>
         <h3 className="mb-3 text-lg font-bold tracking-tight">{title}</h3>
         <ul className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.map((raw0, i) => {
             const item = fallbackType ? { ...raw0, media_type: raw0.media_type ?? fallbackType } : raw0;
             const uri = typeof item.uri === "string" ? item.uri : "";
             return (
-              <li key={`${prefix}-${uri || i}-${i}`} className="w-32 shrink-0 snap-start">
+              <li key={`${prefix}-${uri || i}-${i}`} className="relative w-32 shrink-0 snap-start">
                 <button
                   type="button"
                   disabled={!uri || !target || busy === uri}
@@ -442,13 +594,22 @@ function Player() {
                   className="group block w-full text-left transition active:scale-95 disabled:opacity-60"
                 >
                   <span className="relative block">
-                    <Art src={imageSrc(item)} round={item.media_type === "artist"} className="aspect-square w-32 shadow-lg shadow-black/40" />
+                    <Art srcs={imageSrcs(item)} round={item.media_type === "artist"} className="aspect-square w-32 shadow-lg shadow-black/40" />
                     <span className="absolute bottom-2 right-2 flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#111827] shadow-md">
                       {busy === uri ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Play className="h-4 w-4 translate-x-[1px]" aria-hidden />}
                     </span>
                   </span>
                   <span className="mt-2 line-clamp-2 block text-[13px] font-semibold leading-snug">{String(item.name ?? "")}</span>
                   {artistLine(item) ? <span className="block truncate text-xs text-white/50">{artistLine(item)}</span> : null}
+                </button>
+                <button
+                  type="button"
+                  disabled={!uri || !target}
+                  onClick={() => setSheet(item)}
+                  className="absolute right-1.5 top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur active:scale-90 disabled:opacity-40"
+                  aria-label={t("musica.moreActions")}
+                >
+                  <Ellipsis className="h-4 w-4" aria-hidden />
                 </button>
               </li>
             );
@@ -459,6 +620,14 @@ function Player() {
   }
 
   const controlBtn = "flex h-12 w-12 items-center justify-center rounded-full text-white/90 transition active:scale-90 active:bg-white/10";
+  const toggleBtn = (on: boolean) =>
+    cn(
+      "flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90",
+      on ? "bg-white text-[#0E0D0E]" : "bg-white/10 text-white/80"
+    );
+  const sheetKind = typeof sheet?.media_type === "string" ? sheet.media_type : "";
+  const sheetCanQueue = sheetKind !== "radio";
+  const sheetCanRadio = sheetKind === "track" || sheetKind === "artist" || sheetKind === "album";
 
   return (
     <div>
@@ -472,26 +641,43 @@ function Player() {
 
       {/* Ora in riproduzione */}
       <section ref={heroRef} className="relative overflow-hidden rounded-[28px] bg-white/[0.06] p-5 ring-1 ring-white/10">
-        {art ? (
+        {art[0] ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={art} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-30 blur-3xl" />
+          <img src={art[0]} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-150 object-cover opacity-30 blur-3xl" />
         ) : null}
         <div className="relative">
           <p className="mb-3 flex items-center justify-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-white/60">
             <Speaker className="h-3.5 w-3.5" aria-hidden />
             <span className="truncate">{targetName || "—"}{groupCount > 0 ? ` +${groupCount}` : ""}</span>
           </p>
-          <Art src={art} className="mx-auto aspect-square w-full max-w-[13.5rem] rounded-3xl shadow-2xl shadow-black/50" />
+          <Art srcs={art} className="mx-auto aspect-square w-full max-w-[13.5rem] rounded-3xl shadow-2xl shadow-black/50" />
           <div className="mt-5 text-center">
             <p className="truncate text-xl font-bold tracking-tight">{now.title || t("musica.nothing")}</p>
             <p className="mt-0.5 truncate text-sm text-white/60">{now.artist || "\u00a0"}</p>
           </div>
           <div className="mt-4">
-            <div className="h-1 overflow-hidden rounded-full bg-white/15">
-              <div className="h-full rounded-full bg-white transition-[width] duration-1000 ease-linear" style={{ width: `${progress}%` }} />
+            <div className="relative h-5">
+              <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-white/15">
+                <div className="h-full rounded-full bg-white transition-[width] duration-1000 ease-linear" style={{ width: `${progress}%` }} />
+              </div>
+              <input
+                type="range"
+                min={0}
+                max={Math.max(1, Math.round(duration))}
+                value={Math.round(shown)}
+                disabled={duration <= 0}
+                onChange={(e) => {
+                  seekTouched.current = Date.now();
+                  setSeekValue(Number(e.target.value));
+                }}
+                onPointerUp={() => seekValue != null && void sendSeek(seekValue)}
+                onKeyUp={() => seekValue != null && void sendSeek(seekValue)}
+                className="absolute inset-0 h-5 w-full cursor-pointer opacity-0 disabled:cursor-default"
+                aria-label={t("musica.nothing")}
+              />
             </div>
             <div className="mt-1 flex justify-between text-[11px] tabular-nums text-white/45">
-              <span>{duration > 0 ? fmtTime(elapsed) : ""}</span>
+              <span>{duration > 0 ? fmtTime(shown) : ""}</span>
               <span>{duration > 0 ? fmtTime(duration) : ""}</span>
             </div>
           </div>
@@ -509,6 +695,44 @@ function Player() {
             </button>
             <button type="button" onClick={() => void control("next")} className={controlBtn} aria-label={t("musica.next")}>
               <SkipForward className="h-6 w-6 fill-current" aria-hidden />
+            </button>
+          </div>
+          <div className="mt-3 flex items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void queueCmd("player_queues/shuffle", { shuffle_enabled: !shuffleOn })}
+              className={toggleBtn(shuffleOn)}
+              aria-pressed={shuffleOn}
+              aria-label={t("musica.shuffle")}
+            >
+              <Shuffle className="h-[18px] w-[18px]" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => void queueCmd("player_queues/repeat", { repeat_mode: nextRepeat() })}
+              className={toggleBtn(repeatMode !== "off")}
+              aria-pressed={repeatMode !== "off"}
+              aria-label={t("musica.repeat")}
+            >
+              {repeatMode === "one" ? <Repeat1 className="h-[18px] w-[18px]" aria-hidden /> : <Repeat className="h-[18px] w-[18px]" aria-hidden />}
+            </button>
+            <button
+              type="button"
+              onClick={() => void toggleMute()}
+              className={toggleBtn(targetMuted)}
+              aria-pressed={targetMuted}
+              aria-label={targetMuted ? t("musica.unmute") : t("musica.mute")}
+            >
+              {targetMuted ? <VolumeX className="h-[18px] w-[18px]" aria-hidden /> : <Volume2 className="h-[18px] w-[18px]" aria-hidden />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setQueueOpen((v) => !v)}
+              className={toggleBtn(queueOpen)}
+              aria-pressed={queueOpen}
+              aria-label={t("musica.queue")}
+            >
+              <ListMusic className="h-[18px] w-[18px]" aria-hidden />
             </button>
           </div>
           <p className="mt-4 text-[11px] font-medium uppercase tracking-[0.12em] text-white/50">
@@ -536,9 +760,74 @@ function Player() {
         </div>
       </section>
 
+      {/* Coda */}
+      {queueOpen ? (
+        <section className="mt-6">
+          <h2 className="mb-2 text-lg font-bold tracking-tight">
+            {t("musica.queueTitle")}
+            {queueItemsCount > 0 ? <span className="ml-2 text-sm font-medium text-white/45">{queueItemsCount}</span> : null}
+          </h2>
+          {queueItems.length === 0 ? (
+            <p className="rounded-2xl bg-white/[0.06] p-4 text-sm text-white/60">{t("musica.queueEmpty")}</p>
+          ) : (
+            <ul className="space-y-0.5">
+              {queueItems.map((qi, i) => {
+                const id = typeof qi.queue_item_id === "string" ? qi.queue_item_id : "";
+                const media = isRec(qi.media_item) ? qi.media_item : null;
+                const name = String(qi.name ?? media?.name ?? "");
+                const artist = artistLine((media ?? qi) as Item);
+                const index = Math.max(0, currentIndex) + i;
+                const isNow = index === currentIndex;
+                return (
+                  <li key={`${id || i}-${index}`} className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => void queueCmd("player_queues/play_index", { index })}
+                      className={cn(
+                        "flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 text-left transition active:bg-white/10",
+                        isNow && "bg-white/[0.08]"
+                      )}
+                    >
+                      <Art srcs={imageSrcs(qi)} className="h-12 w-12" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold">{name}</span>
+                        <span className="block truncate text-xs text-white/55">{isNow ? t("musica.queueNow") : artist}</span>
+                      </span>
+                    </button>
+                    {!isNow && id ? (
+                      <button
+                        type="button"
+                        onClick={() => void queueCmd("player_queues/delete_item", { item_id_or_index: id })}
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/60 active:bg-white/10"
+                        aria-label={t("musica.removeFromQueue")}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </button>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      ) : null}
+
       {/* Altoparlanti */}
       <section className="mt-6">
-        <h2 className="text-lg font-bold tracking-tight">{t("musica.speakers")}</h2>
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="text-lg font-bold tracking-tight">{t("musica.speakers")}</h2>
+          {othersCount > 0 && target ? (
+            <button
+              type="button"
+              disabled={busy === "all"}
+              onClick={() => void groupAll(groupCount < othersCount)}
+              className="mb-0.5 flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold transition active:scale-95 disabled:opacity-50"
+            >
+              {busy === "all" ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Users className="h-3.5 w-3.5" aria-hidden />}
+              {groupCount < othersCount ? t("musica.allTogether") : t("musica.separate")}
+            </button>
+          ) : null}
+        </div>
         <p className="mb-3 mt-0.5 text-xs text-white/50">{t("musica.speakersHint")}</p>
         {players.length === 0 ? (
           <p className="rounded-2xl bg-white/[0.06] p-4 text-sm text-white/60">{t("musica.noSpeakers")}</p>
@@ -650,12 +939,29 @@ function Player() {
             </button>
           ) : null}
         </label>
-        {searching ? <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-white/50" aria-hidden /> : null}
         {results ? (
-          results.length === 0 && !searching ? (
+          <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {filterTypes.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                onClick={() => setFilter(f.id)}
+                className={cn(
+                  "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95",
+                  filter === f.id ? "bg-white text-[#0E0D0E]" : "bg-white/10 text-white/80"
+                )}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {searching ? <Loader2 className="mx-auto mt-4 h-5 w-5 animate-spin text-white/50" aria-hidden /> : null}
+        {visibleResults ? (
+          visibleResults.length === 0 && !searching ? (
             <p className="mt-4 text-center text-sm text-white/50">{t("musica.noResults")}</p>
           ) : (
-            <ul className="mt-3 space-y-0.5">{results.map((item, i) => renderRow(item, `${item.uri ?? i}-${i}`))}</ul>
+            <ul className="mt-3 space-y-0.5">{visibleResults.map((item, i) => renderRow(item, `${item.uri ?? i}-${i}`))}</ul>
           )
         ) : null}
       </section>
@@ -664,7 +970,76 @@ function Player() {
         <>
           {renderShelf(t("musica.recent"), shelves.recent, "r")}
           {renderShelf(t("musica.playlists"), shelves.playlists, "p", "playlist")}
+          {renderShelf(t("musica.radios"), shelves.radios, "ra", "radio")}
+          {renderShelf(t("musica.favAlbums"), shelves.albums, "al", "album")}
+          {renderShelf(t("musica.favArtists"), shelves.artists, "ar", "artist")}
+          {renderShelf(t("musica.favTracks"), shelves.tracks, "tr", "track")}
         </>
+      ) : null}
+
+      {/* Messaggio breve (aggiunto alla coda, ecc.) */}
+      {toast ? (
+        <div
+          className="pointer-events-none fixed inset-x-0 bottom-24 z-30 mx-auto flex max-w-xl justify-center px-4"
+          role="status"
+          aria-live="polite"
+        >
+          <span className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#0E0D0E] shadow-xl shadow-black/50">{toast}</span>
+        </div>
+      ) : null}
+
+      {/* Azioni su un elemento: ora, dopo, coda, radio */}
+      {sheet ? (
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/60" onClick={() => setSheet(null)} role="presentation">
+          <div
+            className="w-full max-w-xl rounded-t-3xl bg-[#1b1a21] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] ring-1 ring-white/10"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label={String(sheet.name ?? "")}
+          >
+            <div className="mb-3 flex items-center gap-3">
+              <Art srcs={imageSrcs(sheet)} round={sheet.media_type === "artist"} className="h-14 w-14" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-base font-bold">{String(sheet.name ?? "")}</p>
+                <p className="truncate text-xs text-white/55">
+                  {[typeLabel(sheet.media_type, t), artistLine(sheet)].filter(Boolean).join(" · ")}
+                </p>
+              </div>
+            </div>
+            {(
+              [
+                { id: "now", icon: Play, label: t("musica.playNow"), show: true, run: () => play(sheet, "replace") },
+                { id: "next", icon: ListStart, label: t("musica.playNext"), show: sheetCanQueue, run: () => play(sheet, "next") },
+                { id: "add", icon: ListEnd, label: t("musica.addQueue"), show: sheetCanQueue, run: () => play(sheet, "add") },
+                { id: "radio", icon: Radio, label: t("musica.startRadio"), show: sheetCanRadio, run: () => play(sheet, "replace", true) },
+              ] as const
+            )
+              .filter((a) => a.show)
+              .map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  onClick={() => {
+                    const item = sheet;
+                    setSheet(null);
+                    if (item) void a.run();
+                  }}
+                  className="flex w-full items-center gap-3 rounded-2xl px-3 py-3.5 text-left text-[15px] font-semibold transition active:bg-white/10"
+                >
+                  <a.icon className="h-5 w-5 text-white/80" aria-hidden />
+                  {a.label}
+                </button>
+              ))}
+            <button
+              type="button"
+              onClick={() => setSheet(null)}
+              className="mt-1 w-full rounded-2xl bg-white/10 py-3 text-sm font-semibold text-white/80 transition active:scale-[0.99]"
+            >
+              {t("musica.cancel")}
+            </button>
+          </div>
+        </div>
       ) : null}
 
       {/* Mini player: compare quando il lettore grande esce dallo schermo */}
@@ -676,7 +1051,7 @@ function Player() {
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="flex items-center gap-3 rounded-2xl bg-[#1b1a21]/95 p-2 pr-3 shadow-2xl shadow-black/60 ring-1 ring-white/10 backdrop-blur">
-          <Art src={art} className="h-12 w-12" />
+          <Art srcs={art} className="h-12 w-12" />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{now.title || t("musica.nothing")}</p>
             <p className="truncate text-xs text-white/55">{now.artist || targetName}</p>

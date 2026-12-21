@@ -1,5 +1,5 @@
 name: Dashboard MAG
-version: "3.7.4"
+version: "3.7.5"
 slug: dashboard_mag
 description: Dashboard touch per Home Assistant - MAG Smart Home
 url: https://github.com/ac80013/dashboard-mag

@@ -30,7 +30,6 @@ describe("music queue commands", () => {
       expect(MUSIC_ASSISTANT_ALLOWED_COMMANDS).toContain(command);
     }
     expect(MUSIC_ASSISTANT_ALLOWED_COMMANDS).not.toContain("player_queues/move_item");
-    expect(MUSIC_ASSISTANT_ALLOWED_COMMANDS).not.toContain("player_queues/repeat");
     expect(MUSIC_ASSISTANT_ALLOWED_COMMANDS).not.toContain("player_queues/items_x");
     expect(MUSIC_ASSISTANT_ALLOWED_COMMANDS).not.toContain("player_queues/clear/extra");
 

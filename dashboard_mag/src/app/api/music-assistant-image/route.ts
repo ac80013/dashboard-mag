@@ -98,12 +98,28 @@ export async function GET(request: Request) {
   const baseUrl = bound.ok ? bound.target.baseUrl : "";
   const token = bound.ok ? bound.target.secret : "";
   const urlParam = searchParams.get("url");
+  const pathParam = searchParams.get("path");
+  const providerParam = searchParams.get("provider");
 
-  if (!urlParam) {
+  if (!urlParam && !pathParam) {
     return NextResponse.json({ error: "url required" }, { status: 400 });
   }
 
-  const imageUrl = urlParam.startsWith("http") ? urlParam : `${baseUrl}${baseUrl ? (urlParam.startsWith("/") ? "" : "/") : ""}${urlParam}`;
+  let imageUrl: string;
+  if (pathParam) {
+    // Immagine di Music Assistant: la prende lui (anche dai file locali o dai fornitori) e la dà ridimensionata.
+    if (!baseUrl) return NextResponse.json({ error: "baseUrl required" }, { status: 400 });
+    if (!providerParam || !/^[A-Za-z0-9_.-]{1,80}$/.test(providerParam)) {
+      return NextResponse.json({ error: "provider required" }, { status: 400 });
+    }
+    const size = Math.min(1000, Math.max(32, Number.parseInt(searchParams.get("size") ?? "400", 10) || 400));
+    // Doppia codifica del percorso, come fa l'interfaccia di Music Assistant.
+    const encoded = encodeURIComponent(encodeURIComponent(pathParam));
+    imageUrl = `${baseUrl.replace(/\/+$/, "")}/imageproxy?path=${encoded}&provider=${encodeURIComponent(providerParam)}&size=${size}`;
+  } else {
+    const rel = urlParam ?? "";
+    imageUrl = rel.startsWith("http") ? rel : `${baseUrl}${baseUrl ? (rel.startsWith("/") ? "" : "/") : ""}${rel}`;
+  }
 
   try {
     const parsed = new URL(imageUrl);

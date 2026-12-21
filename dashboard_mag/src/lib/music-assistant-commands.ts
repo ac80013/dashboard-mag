@@ -13,7 +13,7 @@
  * and `player_queues/clear/extra` are different strings and stay rejected.
  * Speaker grouping: `players/cmd/set_members` (MA 2.5+), `players/cmd/group` and
  * `players/cmd/ungroup` (older MA). All three are exact strings, no prefix.
- * Reorder (`player_queues/move_item`) and repeat stay off the list.
+ * Reorder (`player_queues/move_item`) stays off the list.
  */
 export const MUSIC_ASSISTANT_PLAYER_VOLUME_COMMAND = "config/players/get" as const;
 
@@ -32,12 +32,16 @@ export const MUSIC_ASSISTANT_ALLOWED_COMMANDS = [
   "music/artists/artist_tracks",
   "music/artists/top_tracks",
   "music/favorites/add_item",
+  "music/albums/library_items",
+  "music/artists/library_items",
   "music/playlists/add_playlist_tracks",
   "music/playlists/library_items",
   "music/podcasts/library_items",
   "music/podcasts/podcast_episodes",
+  "music/radios/library_items",
   "music/recently_played_items",
   "music/search",
+  "music/tracks/library_items",
   "player_queues/all",
   MUSIC_ASSISTANT_QUEUE_CLEAR_COMMAND,
   MUSIC_ASSISTANT_QUEUE_DELETE_ITEM_COMMAND,
@@ -47,8 +51,10 @@ export const MUSIC_ASSISTANT_ALLOWED_COMMANDS = [
   "player_queues/next",
   "player_queues/pause",
   "player_queues/play",
+  "player_queues/play_index",
   "player_queues/play_media",
   "player_queues/previous",
+  "player_queues/repeat",
   "player_queues/seek",
   "player_queues/shuffle",
   "players/all",

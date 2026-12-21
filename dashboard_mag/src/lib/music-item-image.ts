@@ -117,3 +117,72 @@ export function formatDuration(seconds?: number): string {
 
 /** Alias for bar/content components that expect MASearchItem. */
 export type MASearchItem = MASearchItemImage;
+
+export type MusicImageRef = {
+  /** Indirizzo completo (http/https) o percorso come lo dà Music Assistant. */
+  path: string;
+  /** Fornitore dell'immagine: con questo Music Assistant sa dove andarla a prendere (imageproxy). */
+  provider: string | null;
+  /** L'immagine è su internet e si può aprire direttamente dal telefono. */
+  remote: boolean;
+};
+
+function refFrom(candidate: unknown): MusicImageRef | null {
+  if (!candidate || typeof candidate !== "object") return null;
+  const o = candidate as Record<string, unknown>;
+  const path = asStr(o.path) ?? asStr(o.url) ?? asStr(o.value);
+  if (!path) return null;
+  const provider = asStr(o.provider);
+  const remote = o.remotely_accessible === true || /^https?:\/\//i.test(path);
+  return { path, provider, remote };
+}
+
+function imageList(value: unknown): unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+/**
+ * L'immagine di un elemento con tutto quello che serve per mostrarla: percorso, fornitore e se è su internet.
+ * Prima l'immagine dell'elemento, poi quelle nei suoi dati, poi quelle dell'album (per i brani). Va bene anche
+ * un elemento della coda (`media_item`).
+ */
+export function getItemImageRef(item: Record<string, unknown> | null | undefined): MusicImageRef | null {
+  if (!item) return null;
+  const media = item.media_item && typeof item.media_item === "object" ? (item.media_item as Record<string, unknown>) : null;
+  const album = item.album && typeof item.album === "object" ? (item.album as Record<string, unknown>) : null;
+  const sources: Record<string, unknown>[] = [item, ...(media ? [media] : []), ...(album ? [album] : [])];
+  for (const source of sources) {
+    const direct = refFrom(source.image);
+    if (direct) return direct;
+    const meta = source.metadata && typeof source.metadata === "object" ? (source.metadata as Record<string, unknown>) : null;
+    const images = imageList(meta?.images);
+    const thumb = images.find((img) => typeof img === "object" && img !== null && (img as { type?: unknown }).type === "thumb");
+    const fromMeta = refFrom(thumb) ?? images.map(refFrom).find(Boolean) ?? null;
+    if (fromMeta) return fromMeta;
+  }
+  return null;
+}
+
+/**
+ * Indirizzi da provare, nell'ordine, per mostrare l'immagine sul telefono.
+ * Internet: direttamente, poi dal server. Il resto: dal server tramite Music Assistant (imageproxy).
+ * Per le immagini senza fornitore resta il vecchio modo (`getItemImageUrl`).
+ */
+export function musicImageCandidates(item: Record<string, unknown> | null | undefined): string[] {
+  const ref = getItemImageRef(item);
+  if (ref) {
+    const viaServer = (params: Record<string, string>) =>
+      withBasePath(`/api/music-assistant-image?${new URLSearchParams(params).toString()}`);
+    const list: string[] = [];
+    if (ref.remote && /^https?:\/\//i.test(ref.path)) list.push(ref.path);
+    if (ref.provider) list.push(viaServer({ path: ref.path, provider: ref.provider, size: "400" }));
+    if (!ref.provider || !ref.remote) list.push(viaServer({ url: ref.path }));
+    return list;
+  }
+  const raw = getItemImageUrl((item ?? null) as MASearchItemImage | null);
+  if (!raw) return [];
+  if (/^https?:\/\//i.test(raw)) {
+    return [raw, withBasePath(`/api/music-assistant-image?${new URLSearchParams({ url: raw }).toString()}`)];
+  }
+  return [withBasePath(`/api/music-assistant-image?${new URLSearchParams({ url: raw }).toString()}`)];
+}
