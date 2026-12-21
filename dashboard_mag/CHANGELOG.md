@@ -1,18 +1,18 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 21 dicembre 2026 (versione 3.7.4).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 21 dicembre 2026 (versione 3.7.5).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
 
-## [3.7.4]
+## [3.7.5]
 
-Barra e menu di Home Assistant non rispuntano più. Pagina Musica del QR più completa, e si vedono le immagini.
+Pagina Musica del QR più completa, e si vedono le immagini.
 
-### Musica (QR): correzioni
+### Correzioni
 
 - Copertine di brani, album, artisti, playlist e radio: ora si vedono. Prima passavano tutte dal server, che ne rifiutava molte; ora si prova l'indirizzo su internet e poi il server, e se non c'è nulla compare l'icona della nota.
 
-### Musica (QR): novità
+### Novità
 
 - Menu «⋯» su ogni elemento: Riproduci ora, Riproduci dopo, Aggiungi alla coda, Avvia radio da qui.
 - Coda («Prossimi brani»): si vede cosa suonerà, si tocca un brano per farlo partire, si toglie dalla coda con il cestino. Svuotare la coda e cambiare i preferiti restano non permessi dal telefono.
@@ -21,7 +21,11 @@ Barra e menu di Home Assistant non rispuntano più. Pagina Musica del QR più co
 - Più contenuti: radio, album, artisti e brani preferiti, oltre a recenti e playlist; nella ricerca filtri Tutto / Brani / Album / Artisti / Playlist / Radio.
 - Test dell'elenco comandi aggiornati (prima uno falliva già).
 
-### Barra e menu di Home Assistant: correzioni
+## [3.7.4]
+
+Barra e menu di Home Assistant non rispuntano più.
+
+### Correzioni
 
 - **Barra laterale di Home Assistant nascosta**: dentro l'app, con «Barra di Home Assistant» attiva, la dashboard nasconde anche il menu laterale (come «Nascondi sempre la barra laterale» nel profilo di Home Assistant). Prima la sua assenza dipendeva dallo schermo intero, che Android toglie ogni tanto: ora resta nascosta anche quando lo schermo intero finisce. Se l'avevi già nascosta tu dal profilo non la tocca; spegnendo l'impostazione la rimette com'era.
 - **Barra in alto**: se Home Assistant si ridisegna (riconnessione, plancia aggiornata) e perde la regola che la nasconde, la dashboard la rimette entro 3 secondi, senza aspettare di uscire e rientrare dall'app.
