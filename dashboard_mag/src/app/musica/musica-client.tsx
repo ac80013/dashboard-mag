@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Ellipsis,
+  Heart,
+  HeartOff,
   ListEnd,
   ListMusic,
   ListStart,
@@ -243,6 +245,7 @@ function Player() {
   const [queueItems, setQueueItems] = useState<Rec[]>([]);
   const [seekValue, setSeekValue] = useState<number | null>(null);
   const seekTouched = useRef(0);
+  const [clearArmed, setClearArmed] = useState(false);
 
   const players = useMemo(
     () => raw.filter((p) => p.available !== false && p.enabled !== false && typeof p.player_id === "string"),
@@ -455,6 +458,36 @@ function Player() {
     if (queueOpen) void loadQueueItems();
   }
 
+  async function setFavorite(item: Item, on: boolean) {
+    const uri = typeof item.uri === "string" ? item.uri.trim() : "";
+    if (!uri) return;
+    const args: Rec = on
+      ? { item: uri }
+      : { media_type: item.media_type, library_item_id: item.item_id };
+    const err = errorOf(await cmd(on ? "music/favorites/add_item" : "music/favorites/remove_item", args));
+    if (err) {
+      setError(err);
+      return;
+    }
+    showToast(on ? t("musica.favAdded") : t("musica.favRemoved"));
+    if (!on) {
+      const drop = (list: Item[]) => list.filter((x) => x.uri !== uri);
+      setShelves((prev) => ({ ...prev, albums: drop(prev.albums), artists: drop(prev.artists), tracks: drop(prev.tracks) }));
+    }
+  }
+
+  async function clearQueue() {
+    if (!clearArmed) {
+      setClearArmed(true);
+      setTimeout(() => setClearArmed(false), 4000);
+      return;
+    }
+    setClearArmed(false);
+    await queueCmd("player_queues/clear", {});
+    setQueueItems([]);
+    showToast(t("musica.queueCleared"));
+  }
+
   async function toggleGroup(playerId: string, grouped: boolean) {
     if (!target || playerId === target) return;
     setBusy(playerId);
@@ -627,6 +660,8 @@ function Player() {
     );
   const sheetKind = typeof sheet?.media_type === "string" ? sheet.media_type : "";
   const sheetCanQueue = sheetKind !== "radio";
+  const sheetIsFav = sheet?.favorite === true;
+  const sheetCanUnfav = sheetIsFav && sheet?.item_id != null && typeof sheet?.media_type === "string";
   const sheetCanRadio = sheetKind === "track" || sheetKind === "artist" || sheetKind === "album";
 
   return (
@@ -767,6 +802,19 @@ function Player() {
             {t("musica.queueTitle")}
             {queueItemsCount > 0 ? <span className="ml-2 text-sm font-medium text-white/45">{queueItemsCount}</span> : null}
           </h2>
+          {queueItems.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => void clearQueue()}
+              className={cn(
+                "mb-2 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95",
+                clearArmed ? "bg-red-500 text-white" : "bg-white/10 text-white/80"
+              )}
+            >
+              <Trash2 className="h-3.5 w-3.5" aria-hidden />
+              {clearArmed ? t("musica.clearConfirm") : t("musica.clearQueue")}
+            </button>
+          ) : null}
           {queueItems.length === 0 ? (
             <p className="rounded-2xl bg-white/[0.06] p-4 text-sm text-white/60">{t("musica.queueEmpty")}</p>
           ) : (
@@ -1013,6 +1061,8 @@ function Player() {
                 { id: "next", icon: ListStart, label: t("musica.playNext"), show: sheetCanQueue, run: () => play(sheet, "next") },
                 { id: "add", icon: ListEnd, label: t("musica.addQueue"), show: sheetCanQueue, run: () => play(sheet, "add") },
                 { id: "radio", icon: Radio, label: t("musica.startRadio"), show: sheetCanRadio, run: () => play(sheet, "replace", true) },
+                { id: "fav", icon: Heart, label: t("musica.addFav"), show: !sheetIsFav, run: () => setFavorite(sheet, true) },
+                { id: "unfav", icon: HeartOff, label: t("musica.removeFav"), show: sheetCanUnfav, run: () => setFavorite(sheet, false) },
               ] as const
             )
               .filter((a) => a.show)

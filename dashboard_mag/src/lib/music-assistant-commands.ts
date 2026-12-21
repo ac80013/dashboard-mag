@@ -32,6 +32,7 @@ export const MUSIC_ASSISTANT_ALLOWED_COMMANDS = [
   "music/artists/artist_tracks",
   "music/artists/top_tracks",
   "music/favorites/add_item",
+  "music/favorites/remove_item",
   "music/albums/library_items",
   "music/artists/library_items",
   "music/playlists/add_playlist_tracks",

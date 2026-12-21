@@ -15,7 +15,8 @@ Pagina Musica del QR più completa, e si vedono le immagini.
 ### Novità
 
 - Menu «⋯» su ogni elemento: Riproduci ora, Riproduci dopo, Aggiungi alla coda, Avvia radio da qui.
-- Coda («Prossimi brani»): si vede cosa suonerà, si tocca un brano per farlo partire, si toglie dalla coda con il cestino. Svuotare la coda e cambiare i preferiti restano non permessi dal telefono.
+- Coda («Prossimi brani»): si vede cosa suonerà, si tocca un brano per farlo partire, si toglie dalla coda con il cestino. «Svuota coda» chiede una seconda pressione per confermare.
+- Preferiti: dal menu «⋯» si aggiunge un elemento ai preferiti o lo si toglie (per quelli già nei preferiti).
 - Lettore: barra del brano da trascinare, casuale, ripeti (tutto / uno), muto.
 - Altoparlanti: pulsante «Tutte insieme» / «Separa».
 - Più contenuti: radio, album, artisti e brani preferiti, oltre a recenti e playlist; nella ricerca filtri Tutto / Brani / Album / Artisti / Playlist / Radio.

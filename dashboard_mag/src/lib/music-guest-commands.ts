@@ -1,8 +1,8 @@
 /**
  * Comandi di Music Assistant che il telefono collegato dal QR può dare (/api/musica/cmd).
  * Solo musica: cercare e sfogliare (preferiti, radio, playlist), avviare, aggiungere alla coda, vedere la coda e
- * togliere un brano, casuale/ripeti, spostarsi nel brano, volume e muto, scelta e raggruppamento degli altoparlanti.
- * Niente configurazione, niente coda da svuotare, niente preferiti da aggiungere o togliere.
+ * togliere un brano o svuotarla, casuale/ripeti, spostarsi nel brano, volume e muto, preferiti (aggiungere e togliere),
+ * scelta e raggruppamento degli altoparlanti. Niente configurazione.
  */
 export const MUSIC_GUEST_COMMANDS = [
   "players/all",
@@ -15,6 +15,8 @@ export const MUSIC_GUEST_COMMANDS = [
   "music/albums/library_items",
   "music/artists/library_items",
   "music/tracks/library_items",
+  "music/favorites/add_item",
+  "music/favorites/remove_item",
   "player_queues/play_media",
   "player_queues/play",
   "player_queues/pause",
@@ -22,6 +24,7 @@ export const MUSIC_GUEST_COMMANDS = [
   "player_queues/previous",
   "player_queues/items",
   "player_queues/delete_item",
+  "player_queues/clear",
   "player_queues/play_index",
   "player_queues/shuffle",
   "player_queues/repeat",

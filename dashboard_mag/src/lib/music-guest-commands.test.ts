@@ -22,13 +22,16 @@ describe("comandi del telefono (QR musica)", () => {
       "music/albums/library_items",
       "music/artists/library_items",
       "music/tracks/library_items",
+      "player_queues/clear",
+      "music/favorites/add_item",
+      "music/favorites/remove_item",
     ]) {
       expect(isMusicGuestCommand(c)).toBe(true);
     }
   });
 
-  it("non ammette configurazione, coda da svuotare o preferiti da cambiare", () => {
-    for (const c of ["config/players/get", "player_queues/clear", "player_queues/move_item", "music/favorites/add_item", "config/providers/save", "", 42, null]) {
+  it("non ammette configurazione né spostamenti nella coda", () => {
+    for (const c of ["config/players/get", "player_queues/move_item", "config/providers/save", "", 42, null]) {
       expect(isMusicGuestCommand(c)).toBe(false);
     }
   });
