@@ -7,6 +7,7 @@ import { snapToGrid, floatingPositionFromElement } from "@/lib/floating-card-gri
 import { TextCardWidget } from "./text-card-widget";
 import { useTranslation } from "@/hooks/use-translation";
 import { px, vh, vw } from "@/lib/stage-runtime";
+import { GREETING_DEFAULT_WIDTH, type GreetingColor } from "@/lib/greeting";
 
 const STORAGE_KEY_PREFIX = "dashboard.floatingTextCardPosition.";
 const DEFAULT_OFFSET = 24;
@@ -59,7 +60,8 @@ function savePosition(scope: string | undefined, widgetId: string, p: Position) 
 export type FloatingTextCardItem = {
   id: string;
   title: string;
-  textMode?: "title" | "subtitle" | "text";
+  textMode?: "title" | "subtitle" | "text" | "greeting";
+  greeting_color?: GreetingColor;
   show_icon?: boolean;
   icon?: string;
   /** Breedte kaart in px (standaard 280). */
@@ -127,7 +129,7 @@ export function FloatingTextCard({
     [clearLongPress]
   );
 
-  const totalWidth = widget.width ?? DEFAULT_CARD_WIDTH;
+  const totalWidth = widget.width ?? (widget.textMode === "greeting" ? GREETING_DEFAULT_WIDTH : DEFAULT_CARD_WIDTH);
 
   useEffect(() => {
     if (initialized.current) return;
@@ -266,6 +268,7 @@ export function FloatingTextCard({
         <TextCardWidget
           text={widget.title ?? ""}
           type={widget.textMode ?? "title"}
+          greeting_color={widget.greeting_color}
           show_icon={widget.show_icon ?? false}
           icon={widget.icon ?? "Type"}
           width={totalWidth}

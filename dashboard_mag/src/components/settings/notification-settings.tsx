@@ -23,6 +23,7 @@ import {
   type NotificationRule,
 } from "@/lib/notification-rules";
 import { useTranslation } from "@/hooks/use-translation";
+import { setPresenceAlerts, setPresenceMap, usePresenceAlerts, usePresenceMap } from "@/lib/device-settings";
 import { Plus, Trash2 } from "lucide-react";
 
 type HaEntity = {
@@ -174,6 +175,8 @@ export function NotificationSettings() {
   const upsertRule = useNotificationRulesStore((s) => s.upsertRule);
   const removeRule = useNotificationRulesStore((s) => s.removeRule);
   const setRuleEnabled = useNotificationRulesStore((s) => s.setRuleEnabled);
+  const presenceAlerts = usePresenceAlerts();
+  const presenceMap = usePresenceMap();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<NotificationRule | null>(null);
   const [isNew, setIsNew] = useState(false);
@@ -261,6 +264,11 @@ export function NotificationSettings() {
 
   return (
     <div className="space-y-6">
+      <SettingsGroup title={t("presence.settingsTitle")}>
+        <p className="text-sm text-gray-600 dark:text-gray-400">{t("presence.settingsHint")}</p>
+        <SettingsToggle checked={presenceAlerts} onChange={setPresenceAlerts} label={t("presence.settingsAlerts")} />
+        {presenceAlerts ? <SettingsToggle checked={presenceMap} onChange={setPresenceMap} label={t("presence.settingsMap")} /> : null}
+      </SettingsGroup>
       <SettingsGroup title={t("settings.notifications.rules")}>
         <p className="text-sm text-gray-600 dark:text-gray-400">
           {t("settings.notifications.intro")}

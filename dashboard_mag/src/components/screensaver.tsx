@@ -62,6 +62,7 @@ import {
   readFootballMatch,
   type FootballMatch,
 } from "@/lib/screensaver-football";
+import { folderMediaUrl, playableItems, type FolderMediaItem } from "@/lib/screensaver-playlist";
 
 /** Standaard achtergrond wanneer er geen afbeelding is geüpload (zet bestand in public/default-screensaver.png). */
 const DEFAULT_SCREENSAVER_IMAGE = "/default-screensaver.png";
@@ -151,7 +152,6 @@ export function PhotoFill({ src, style, containFactor }: { src: string; style?: 
   );
 }
 
-type FolderMediaItem = { name: string; version: number; kind: "image" | "video" };
 type FolderShownItem = { id: number; url: string; kind: "image" | "video"; loop: boolean };
 
 const FOLDER_IMAGE_SECONDS = 5;
@@ -170,6 +170,19 @@ function FolderLayer({
 }) {
   const [visible, setVisible] = useState(false);
   const [contain, setContain] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoSrc = item.kind === "video" ? withBasePath(item.url) : null;
+  // Tolto dallo schermo, il video va svuotato: altrimenti il tablet tiene occupati decoder e memoria e dopo un po' si blocca.
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v || !videoSrc) return;
+    if (v.getAttribute("src") !== videoSrc) v.src = videoSrc;
+    return () => {
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+    };
+  }, [videoSrc]);
   useEffect(() => {
     if (item.kind !== "image") return;
     let inner = 0;
@@ -186,7 +199,7 @@ function FolderLayer({
     return (
       // eslint-disable-next-line jsx-a11y/media-has-caption
       <video
-        src={withBasePath(item.url)}
+        ref={videoRef}
         autoPlay
         muted
         playsInline
@@ -229,7 +242,7 @@ export function FolderSlideshow({ fadeMs, fallbackImage }: { fadeMs: number; fal
     try {
       const res = await fetch("/api/screensaver/photos", { cache: "no-store" });
       const data = (await res.json().catch(() => null)) as { photos?: FolderMediaItem[] } | null;
-      const items = data?.photos ?? [];
+      const items = playableItems(data?.photos ?? []);
       if (!aliveRef.current) return;
       if (!res.ok || items.length === 0) {
         setEmpty(true);
@@ -251,7 +264,7 @@ export function FolderSlideshow({ fadeMs, fallbackImage }: { fadeMs: number; fal
       queueRef.current = queue;
       lastNameRef.current = name;
       const meta = byName.get(name) as FolderMediaItem;
-      const url = `/api/screensaver/photo?name=${encodeURIComponent(name)}&v=${meta.version}`;
+      const url = folderMediaUrl(meta);
       const shown = currentRef.current;
       // Un solo file nella cartella: una foto resta ferma, un video si ripete.
       if (items.length === 1 && meta.kind === "image" && shown?.url === url) {

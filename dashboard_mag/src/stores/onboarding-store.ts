@@ -38,7 +38,9 @@ export type WidgetConfig = {
   /** Titel/subtitle cards: ondertitel voor categorisering. */
   subtitle?: string;
   /** Text card: weergavetype (title, subtitle, text). */
-  textMode?: "title" | "subtitle" | "text";
+  textMode?: "title" | "subtitle" | "text" | "greeting";
+  /** Card di testo in modo «saluto»: colore della scritta (il nome sta in `title`). */
+  greeting_color?: "auto" | "white" | "dark";
   entity_id: string;
   /** @deprecated Gebruik yield_entity_id_today / yield_entity_id_month */
   consumption_entity_id?: string;

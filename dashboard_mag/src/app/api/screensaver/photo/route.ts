@@ -6,20 +6,22 @@ import path from "node:path";
 import sharp from "sharp";
 import { requireApiAuthOrUpload } from "@/lib/require-api-auth";
 import { getScreensaverPhotoDir, isSafePhotoName, isVideoName, videoContentType } from "@/lib/screensaver-folder";
+import { lightVideoPath } from "@/lib/screensaver-video";
 
 export const dynamic = "force-dynamic";
 
 const MAX_SIZE = 1920;
 
 /** Video: risposta a flusso con supporto agli intervalli (Range), necessario per la riproduzione nel browser. */
-async function serveVideo(request: Request, file: string, name: string): Promise<Response> {
-  const { size } = await stat(file);
-  const contentType = videoContentType(name);
+async function serveVideo(request: Request, file: string, contentType: string): Promise<Response> {
+  const { size, mtimeMs } = await stat(file);
   const range = request.headers.get("range");
   const baseHeaders = {
     "Content-Type": contentType,
     "Accept-Ranges": "bytes",
-    "Cache-Control": "public, max-age=86400",
+    // L'indirizzo cambia quando cambia il file: il browser può tenerlo e riusarlo senza riscaricarlo.
+    "Cache-Control": "private, max-age=2592000, immutable",
+    ETag: `"${size.toString(36)}-${Math.round(mtimeMs).toString(36)}"`,
   };
   const match = range?.match(/^bytes=(\d*)-(\d*)$/);
   if (!match || (match[1] === "" && match[2] === "")) {
@@ -59,7 +61,14 @@ export async function GET(request: Request) {
   const requested = Number(url.searchParams.get("w"));
   const side = Number.isFinite(requested) && requested >= 64 ? Math.min(Math.round(requested), MAX_SIZE) : MAX_SIZE;
   try {
-    if (isVideoName(name)) return await serveVideo(request, path.join(getScreensaverPhotoDir(), name), name);
+    if (isVideoName(name)) {
+      const version = Number(url.searchParams.get("v"));
+      if (url.searchParams.get("light") === "1" && Number.isSafeInteger(version)) {
+        const light = lightVideoPath(name, version);
+        if (await stat(light).then(() => true, () => false)) return await serveVideo(request, light, "video/mp4");
+      }
+      return await serveVideo(request, path.join(getScreensaverPhotoDir(), name), videoContentType(name));
+    }
     const buffer = await readFile(path.join(getScreensaverPhotoDir(), name));
     const isGif = name.toLowerCase().endsWith(".gif");
     if (isGif && side === MAX_SIZE) {

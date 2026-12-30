@@ -7,6 +7,10 @@ import { useAppNotificationsStore } from "@/stores/app-notifications-store";
 import { useThemeStore } from "@/stores/theme-store";
 import { useHaPersistentNotifications } from "@/hooks/use-ha-notifications";
 import { useTranslation } from "@/hooks/use-translation";
+import { usePresenceAlerts } from "@/lib/device-settings";
+import { agoLabel, presencePhrase } from "@/lib/presence";
+import { usePresenceStore } from "@/stores/presence-store";
+import { PersonAvatar } from "@/components/notifications/person-avatar";
 import { notificationPanelFrame, type NotificationPanelFrame, type NotificationPanelPlacement } from "./notification-panel-frame";
 
 /**
@@ -49,6 +53,12 @@ export function HeaderNotifications({
   const dismissAppItem = useAppNotificationsStore((s) => s.dismissItem);
   const dismissAllApp = useAppNotificationsStore((s) => s.dismissAll);
   const { notifications: haNotifications, dismiss: dismissHaNotifications } = useHaPersistentNotifications();
+  const presenceOn = usePresenceAlerts();
+  const presenceEvents = usePresenceStore((s) => s.events);
+  const removePresence = usePresenceStore((s) => s.remove);
+  const clearPresence = usePresenceStore((s) => s.clear);
+  const openPerson = usePresenceStore((s) => s.open);
+  const presence = presenceOn ? presenceEvents : [];
   const [open, setOpen] = useState(false);
   const [dismissingIds, setDismissingIds] = useState<string[]>([]);
   const [frame, setFrame] = useState<NotificationPanelFrame | null>(null);
@@ -62,7 +72,7 @@ export function HeaderNotifications({
     [appItems]
   );
 
-  const count = haNotifications.length + appHistory.length;
+  const count = haNotifications.length + appHistory.length + presence.length;
 
   useEffect(() => {
     if (!open) return;
@@ -112,6 +122,7 @@ export function HeaderNotifications({
 
   async function dismissAll() {
     dismissAllApp();
+    clearPresence();
     const ids = haNotifications.map((item) => item.notification_id);
     if (ids.length === 0) return;
     setDismissingIds(ids);
@@ -209,6 +220,33 @@ export function HeaderNotifications({
               </p>
             ) : (
               <ul className="py-1">
+                {presence.map((event) => {
+                  const title = presencePhrase(event.name, event.direction);
+                  return (
+                    <li key={event.id} className="flex items-center border-b border-gray-100 last:border-0 dark:border-white/5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpen(false);
+                          openPerson(event.entityId);
+                        }}
+                        className="flex min-h-[56px] min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left"
+                      >
+                        <PersonAvatar entityId={event.entityId} name={event.name} className="h-9 w-9 rounded-full text-sm ring-1 ring-black/5" />
+                        <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-900 dark:text-white">{title}</span>
+                        <span className="shrink-0 text-xs tabular-nums text-gray-500 dark:text-gray-400">{agoLabel(event.at, Date.now())}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removePresence(event.id)}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
+                        aria-label={t("notifications.dismissItem").replace("{title}", title)}
+                      >
+                        <X className="h-4 w-4" aria-hidden />
+                      </button>
+                    </li>
+                  );
+                })}
                 {appHistory.map((n) => (
                   <li
                     key={n.id}

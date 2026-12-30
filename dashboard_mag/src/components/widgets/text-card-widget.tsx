@@ -4,12 +4,16 @@ import { useState, useCallback } from "react";
 import { Lightbulb, MoreVertical, Power } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CARD_ICONS } from "./card-icons";
+import { GreetingText } from "./greeting-text";
+import type { GreetingColor } from "@/lib/greeting";
 import { useEntityStateStore } from "@/stores/entity-state-store";
 import { useTranslation } from "@/hooks/use-translation";
 
 export type TextCardProps = {
   text: string;
-  type: "title" | "subtitle" | "text";
+  /** «greeting»: saluto automatico (ora e feste); `text` è il nome da salutare. */
+  type: "title" | "subtitle" | "text" | "greeting";
+  greeting_color?: GreetingColor;
   show_icon?: boolean;
   icon?: string;
   /** Breedte kaart in px (alleen floating cards). */
@@ -24,6 +28,7 @@ export type TextCardProps = {
 export function TextCardWidget({
   text,
   type,
+  greeting_color,
   show_icon = false,
   icon = "Type",
   width,
@@ -86,6 +91,7 @@ export function TextCardWidget({
         </div>
       )}
       <div className="min-w-0 flex-1">
+        {type === "greeting" && <GreetingText name={text} width={width} color={greeting_color} />}
         {type === "title" && (
           <h2 className="text-xl md:text-2xl font-bold text-gray-900 dark:text-white tracking-tight truncate">
             {text?.trim() || " "}

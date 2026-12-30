@@ -14,10 +14,11 @@ import {
   SCREENSAVER_VIDEO_MAX_BYTES,
   type ScreensaverMediaKind,
 } from "@/lib/screensaver-folder";
+import { syncLightVideos, type LightState } from "@/lib/screensaver-video";
 
 export const dynamic = "force-dynamic";
 
-export type ScreensaverPhotoInfo = { name: string; size: number; version: number; kind: ScreensaverMediaKind };
+export type ScreensaverPhotoInfo = { name: string; size: number; version: number; kind: ScreensaverMediaKind; light?: LightState };
 
 /** Elenco delle foto nella cartella del salvaschermo. */
 export async function GET(request: Request) {
@@ -35,6 +36,11 @@ export async function GET(request: Request) {
       } catch {
         // file sparito nel frattempo
       }
+    }
+    // Copie leggere dei video: quelle che mancano si preparano in sottofondo.
+    const light = await syncLightVideos(photos).catch(() => new Map<string, LightState>());
+    for (const photo of photos) {
+      if (photo.kind === "video") photo.light = light.get(photo.name) ?? "original";
     }
     photos.sort((a, b) => a.name.localeCompare(b.name, "it"));
     return NextResponse.json({ photos, dir }, { headers: { "Cache-Control": "no-store" } });

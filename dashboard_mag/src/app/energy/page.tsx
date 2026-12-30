@@ -194,7 +194,7 @@ function WidgetByType({
   device_entity_ids?: string[];
   device_names?: Record<string, string>;
   cost_per_kwh?: number;
-  textMode?: "title" | "subtitle" | "text";
+  textMode?: "title" | "subtitle" | "text" | "greeting";
   grid_entity_id?: string;
   width?: number;
   height?: number;

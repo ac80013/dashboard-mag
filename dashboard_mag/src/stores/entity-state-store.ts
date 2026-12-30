@@ -4,6 +4,8 @@ export type EntityState = {
   entity_id: string;
   state: string;
   attributes: Record<string, unknown>;
+  /** Solo per le persone (person.*): da quando sono in questo stato. */
+  last_changed?: string;
 };
 
 // How long (ms) to protect an optimistically-updated entity from being

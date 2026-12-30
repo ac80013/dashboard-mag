@@ -1,8 +1,40 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 21 dicembre 2026 (versione 3.7.5).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 30 dicembre 2026 (versione 3.9.0).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.9.0]
+
+Chi rientra e chi esce, con la mappa.
+
+### Novità
+
+- **Avviso di arrivo e uscita**: «Antony è rientrato», «Giulia è uscita», con la foto della persona e una piccola mappa. Compare in alto a destra per 12 secondi, **anche sopra il salvaschermo**.
+- **Scheda della persona**: toccando l'avviso (o la riga nella campanella) si apre con dov'è adesso, da che ora, la mappa ingrandibile e la batteria del telefono.
+- Gli arrivi e le uscite restano nella **campanella** per un giorno, anche se la pagina si ricarica. Uscite e rientri entro 3 minuti (GPS che balla) si annullano; un riavvio di Home Assistant non crea avvisi.
+- Impostazioni → Notifiche → **Arrivi e uscite**: si spegne tutto o solo la mappa, su ogni dispositivo.
+- La mappa è di OpenStreetMap e passa dall'add-on: serve internet; senza, l'avviso compare lo stesso.
+
+## [3.8.0]
+
+Il saluto nella Home.
+
+### Novità
+
+- **Card Saluto** (dal «+» → Saluto): scritta grande «Buongiorno / Buon pomeriggio / Buonasera, Nome» che cambia da sola con l'ora. Nei giorni di festa fa gli auguri: Vigilia, Natale, Santo Stefano, San Silvestro, Buon anno, Epifania, Pasqua, Pasquetta, Ferragosto. Si scelgono nome, larghezza (più è larga, più la scritta è grande) e colore (automatico, bianco, scuro). Si mette dove si vuole e non sposta le altre card. Anche una card Testo già presente può diventare un saluto: Tipo → Saluto.
+
+## [3.7.6]
+
+Salvaschermo con i video: il tablet non si blocca più per i file troppo pesanti.
+
+### Correzioni
+
+- **Copie leggere dei video**: per ogni video della cartella l'add-on prepara da solo una copia più piccola (H.264, lato massimo 1280, senza audio) e il salvaschermo usa quella. Gli originali restano dove sono e non si toccano. I video nuovi si convertono uno alla volta, a bassa priorità; finché una copia non è pronta quel video si salta, se c'è altro da mostrare. Le copie stanno nella cartella dati dell'add-on e si cancellano quando si toglie il video.
+- **Memoria liberata dopo ogni video**: il video tolto dallo schermo viene svuotato, così il tablet non accumula memoria e decoder.
+- **Video tenuti dal browser**: i video già visti si possono riusare senza riscaricarli ogni volta.
+
+Il `Dockerfile` aggiunge `ffmpeg`: senza, il salvaschermo continua a funzionare con gli originali.
 
 ## [3.7.5]
 

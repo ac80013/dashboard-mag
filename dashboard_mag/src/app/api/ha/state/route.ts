@@ -22,6 +22,7 @@ export async function GET(request: Request) {
       entity_id: e.entity_id,
       state: e.state,
       attributes: e.attributes,
+      ...(e.entity_id.startsWith("person.") ? { last_changed: e.last_changed } : {}),
     }));
     return NextResponse.json(state);
   } catch (err) {

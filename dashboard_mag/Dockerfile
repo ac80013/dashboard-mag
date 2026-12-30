@@ -47,7 +47,7 @@ ENV NEXT_PUBLIC_BASE_PATH="/__ha_ingress__"
 
 RUN addgroup --system --gid 1001 nodejs \
   && adduser --system --uid 1001 nextjs \
-  && apk add --no-cache gosu nginx jq openssl
+  && apk add --no-cache gosu nginx jq openssl ffmpeg
 
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./

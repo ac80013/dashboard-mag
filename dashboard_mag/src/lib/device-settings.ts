@@ -17,6 +17,8 @@ const KEY_KIOSK = "dashboard.kiosk";
 const KEY_LOW3D = "dashboard.lowQuality3d";
 const KEY_HABAR = "dashboard.hideHaBar";
 const KEY_QRPILLS = "dashboard.qrPills";
+const KEY_PRESENCE = "dashboard.presenceAlerts";
+const KEY_PRESENCE_MAP = "dashboard.presenceMap";
 const EVENT = "device-settings-changed";
 
 /** Spessore riservato alla barra: laterale 5.5rem (88px), alta/bassa 5rem (80px). */
@@ -156,6 +158,24 @@ export function setQrPills(on: boolean): void {
 
 export function useQrPills(): boolean {
   return useSyncExternalStore(subscribe, getQrPills, () => false);
+}
+
+/** Avvisi «è rientrato / è uscito» delle persone di Home Assistant: accesi salvo scelta contraria. */
+export function setPresenceAlerts(on: boolean): void {
+  write(KEY_PRESENCE, on ? null : "off");
+}
+
+export function usePresenceAlerts(): boolean {
+  return useSyncExternalStore(subscribe, () => read(KEY_PRESENCE) !== "off", () => false);
+}
+
+/** Mappa negli avvisi e nella scheda della persona: accesa salvo scelta contraria. */
+export function setPresenceMap(on: boolean): void {
+  write(KEY_PRESENCE_MAP, on ? null : "off");
+}
+
+export function usePresenceMap(): boolean {
+  return useSyncExternalStore(subscribe, () => read(KEY_PRESENCE_MAP) !== "off", () => false);
 }
 
 /**

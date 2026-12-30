@@ -10,7 +10,7 @@ import { createPortal, flushSync } from "react-dom";
 import ReactGridLayout from "react-grid-layout";
 import "react-grid-layout/css/styles.css";
 import "react-resizable/css/styles.css";
-import { User as UserIcon, MousePointerClick, Blinds, Flame, ArrowLeft, RobotVacuum, CalendarDays, Check, Timer, Trash2, ChevronDown, ChevronUp, CircleDot, CloudSun, Fuel, Gauge, Home, Image as ImageIcon, Layers, LayoutGrid, Lightbulb, ListTodo, Music2, Pencil, Plus, ShieldCheck, SlidersHorizontal, Sun, Thermometer, Trophy, Type, Video, X, Zap } from "lucide-react";
+import { User as UserIcon, MousePointerClick, Blinds, Flame, ArrowLeft, RobotVacuum, CalendarDays, Check, Timer, Trash2, ChevronDown, ChevronUp, CircleDot, CloudSun, Fuel, Gauge, Home, Image as ImageIcon, Layers, LayoutGrid, Lightbulb, ListTodo, Music2, Pencil, Plus, ShieldCheck, SlidersHorizontal, Sun, Thermometer, Trophy, Type, Video, X, Zap, Hand } from "lucide-react";
 import { ArrowRightLeft, ArrowUpToLine, Copy } from "lucide-react";
 import { TileMenu, anchorFromElement, type TileMenuAnchor, type TileMenuItem } from "@/components/layout/tile-menu";
 import { HeaderStatPills } from "@/components/layout/header-stat-pills";
@@ -316,6 +316,7 @@ import {
   WEATHER_CARD_MIN_WIDTH,
 } from "@/lib/weather-card";
 import { EmptyStateCard } from "@/components/layout/empty-state-card";
+import { GREETING_DEFAULT_WIDTH, GREETING_MAX_WIDTH, type GreetingColor } from "@/lib/greeting";
 
 /** Alleen deze types kunnen als tile worden toegevoegd (floating cards). */
 const ADDABLE_WIDGET_TYPES = ["text_card", "climate_card_2", "light_card", "cover_card", "button_card", "person_card", "media_card", "solar_card", "energy_monitor_card", "power_usage_card", "device_consumption_card", "heating_card", "stat_pill_card", "sensor_card", "weather_card", "vacuum_card", "vacuum_card_2", "alarm_card", "camera_card", "teamtracker_card", "pill_card", "room_card", "nuts_card", "smart_stack", "card_group", "chore_card", "calendar_card", "timer_card", "trash_card"] as const;
@@ -622,7 +623,7 @@ function WidgetByType({
   show_zone_status?: boolean;
   tile_size?: "small" | "medium" | "large";
   cost_per_kwh?: number;
-  textMode?: "title" | "subtitle" | "text" | "both";
+  textMode?: "title" | "subtitle" | "text" | "greeting" | "both";
   date_entity_id?: string;
   days_entity_id?: string;
   fraction_entity_ids?: TrashFractionEntityIds;
@@ -642,10 +643,10 @@ function WidgetByType({
     case "title_card":
     case "title_only_card":
     case "subtitle_card": {
-      const textType: "title" | "subtitle" | "text" =
+      const textType: "title" | "subtitle" | "text" | "greeting" =
         type === "title_card" || type === "title_only_card" ? "title"
         : type === "subtitle_card" ? "subtitle"
-        : (textMode === "title" || textMode === "subtitle" || textMode === "text" ? textMode : "title");
+        : (textMode === "title" || textMode === "subtitle" || textMode === "text" || textMode === "greeting" ? textMode : "title");
       return (
         <TextCardWidget
           text={title ?? ""}
@@ -1081,7 +1082,8 @@ export default function DashboardEditPage() {
   const [editForm, setEditForm] = useState<{
     title: string;
     subtitle?: string;
-    textMode?: "title" | "subtitle" | "text";
+    textMode?: "title" | "subtitle" | "text" | "greeting";
+    greeting_color?: GreetingColor;
     entity_id: string;
     consumption_entity_id?: string;
     yield_entity_id_today?: string;
@@ -1449,10 +1451,10 @@ export default function DashboardEditPage() {
     }
     if (editingWidget) {
       const isCategoryCard = editingWidget.type === "text_card" || editingWidget.type === "title_card" || editingWidget.type === "title_only_card" || editingWidget.type === "subtitle_card";
-      const deriveTextMode = (): "title" | "subtitle" | "text" => {
+      const deriveTextMode = (): "title" | "subtitle" | "text" | "greeting" => {
         if (editingWidget.type === "text_card" && (editingWidget as { textMode?: string }).textMode) {
           const m = (editingWidget as { textMode: string }).textMode;
-          if (m === "title" || m === "subtitle" || m === "text") return m;
+          if (m === "title" || m === "subtitle" || m === "text" || m === "greeting") return m;
         }
         if (editingWidget.type === "title_card" || editingWidget.type === "title_only_card") return "title";
         if (editingWidget.type === "subtitle_card") return "subtitle";
@@ -1462,6 +1464,7 @@ export default function DashboardEditPage() {
         title: isCategoryCard ? (editingWidget.title ?? "") : (editingWidget.title ?? ""),
         subtitle: isCategoryCard ? ((editingWidget as { subtitle?: string }).subtitle ?? "") : undefined,
         textMode: isCategoryCard ? deriveTextMode() : undefined,
+        greeting_color: editingWidget.greeting_color ?? "auto",
         entity_id: editingWidget.entity_id ?? "",
         consumption_entity_id: editingWidget.consumption_entity_id ?? "",
         yield_entity_id_today: (editingWidget as { yield_entity_id_today?: string }).yield_entity_id_today ?? "",
@@ -1816,7 +1819,7 @@ export default function DashboardEditPage() {
       title: titleOverride ?? (type === "text_card" ? t("editPanel.newText") : type.replace(/_/g, " ")),
       entity_id: entityId,
       ...extra,
-      ...(type === "text_card" && { textMode: "title" as const, show_icon: false, icon: "Type" }),
+      ...(type === "text_card" && { textMode: "title" as const, show_icon: false, icon: "Type", ...extra }),
       ...((type === "light_card" || type === "cover_card" || type === "button_card" || type === "person_card") && { card_layout: "horizontal" as const }),
       ...(type === "card_group" && { children: [], alignment: "start" as const }),
       ...(type === "smart_stack" && {
@@ -2325,7 +2328,7 @@ export default function DashboardEditPage() {
 
   function handleUpdateTile(
     widgetId: string,
-    updates: { title?: string; subtitle?: string; textMode?: "title" | "subtitle" | "text"; entity_id?: string; consumption_entity_id?: string; grid_entity_id?: string; humidity_entity_id?: string; display_mode?: "standard" | "compact" | "graph"; show_icon?: boolean; show_state?: boolean; script_ids?: string[]; script_names?: Record<string, string>; cleaned_area_entity_id?: string; progress_entity_id?: string; light_entity_id?: string; media_player_entity_id?: string; climate_entity_id?: string; cover_entity_id?: string; area_id?: string; background_image?: string; background_image_dark?: string; image_conditions?: { operator: string; value: string; image: string; image_dark?: string }[]; icon_background_color?: string; width?: number; height?: number; icon?: string; size?: string; conditions?: { operator: string; value: string; color: string }[]; alignment?: "start" | "center" | "end" | "between"; children?: WidgetConfig[]; current_entity_id?: string; today_entity_id?: string; accent?: "consumption" | "production"; period?: "week" | "month"; max_value?: number; minimal?: boolean; scale?: number; label?: string; color?: string; refresh?: number; show_title?: boolean; show_team_names?: boolean; show_form?: boolean; show_progress?: boolean; page?: number }
+    updates: { title?: string; subtitle?: string; textMode?: "title" | "subtitle" | "text" | "greeting"; greeting_color?: GreetingColor; entity_id?: string; consumption_entity_id?: string; grid_entity_id?: string; humidity_entity_id?: string; display_mode?: "standard" | "compact" | "graph"; show_icon?: boolean; show_state?: boolean; script_ids?: string[]; script_names?: Record<string, string>; cleaned_area_entity_id?: string; progress_entity_id?: string; light_entity_id?: string; media_player_entity_id?: string; climate_entity_id?: string; cover_entity_id?: string; area_id?: string; background_image?: string; background_image_dark?: string; image_conditions?: { operator: string; value: string; image: string; image_dark?: string }[]; icon_background_color?: string; width?: number; height?: number; icon?: string; size?: string; conditions?: { operator: string; value: string; color: string }[]; alignment?: "start" | "center" | "end" | "between"; children?: WidgetConfig[]; current_entity_id?: string; today_entity_id?: string; accent?: "consumption" | "production"; period?: "week" | "month"; max_value?: number; minimal?: boolean; scale?: number; label?: string; color?: string; refresh?: number; show_title?: boolean; show_team_names?: boolean; show_form?: boolean; show_progress?: boolean; page?: number }
   ) {
     setWidgets((prev) =>
       prev.map((w) => (w.id === widgetId ? { ...w, ...updates } : w))
@@ -2736,6 +2739,19 @@ export default function DashboardEditPage() {
                           </span>
                         </button>
                       ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newId = handleAddTile("text_card", "", "", { textMode: "greeting", greeting_color: "auto", width: GREETING_DEFAULT_WIDTH });
+                          if (newId) openConfigureStep(newId);
+                        }}
+                        className="flex flex-col items-center gap-2 rounded-xl border border-gray-200 bg-gray-50/80 py-4 px-3 transition-colors hover:border-[#4700B5]/40 hover:bg-[#4700B5]/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4700B5] dark:border-white/10 dark:bg-white/5 dark:hover:border-[#4700B5]/50 dark:hover:bg-[#4700B5]/10 dark:focus-visible:ring-[#8357be]"
+                      >
+                        <Hand className="h-7 w-7 text-gray-600 dark:text-gray-400" />
+                        <span className="text-xs font-medium text-gray-700 dark:text-gray-200 text-center leading-tight">
+                          {t("cardType.greeting")}
+                        </span>
+                      </button>
                       {(
                         [
                           { action: "qr_music" as const, labelKey: "cardType.qr_music", Icon: Music2, color: "purple", icon: "music", label: t("qrpill.music") },
@@ -3290,7 +3306,8 @@ export default function DashboardEditPage() {
                     ? "title"
                     : w.type === "subtitle_card"
                       ? "subtitle"
-                      : ((w as { textMode?: "title" | "subtitle" | "text" }).textMode ?? "title"),
+                      : (w.textMode ?? "title"),
+                greeting_color: w.greeting_color,
                 show_icon: w.show_icon ?? false,
                 icon: w.icon ?? "Type",
                 width: (w as { width?: number }).width,
@@ -4050,7 +4067,7 @@ export default function DashboardEditPage() {
                   <>
                     <div>
                       <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
-                        {t("editPanel.textValue")}
+                        {editForm.textMode === "greeting" ? t("greeting.name") : t("editPanel.textValue")}
                       </label>
                       <input
                         type="text"
@@ -4058,7 +4075,7 @@ export default function DashboardEditPage() {
                         onChange={(e) =>
                           setEditForm((prev) => ({ ...prev, title: e.target.value }))
                         }
-                        placeholder={t("editPanel.placeholderTitleExample")}
+                        placeholder={editForm.textMode === "greeting" ? "es. Marco" : t("editPanel.placeholderTitleExample")}
                         className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:placeholder-gray-500"
                       />
                     </div>
@@ -4069,15 +4086,33 @@ export default function DashboardEditPage() {
                       <select
                         value={editForm.textMode ?? "title"}
                         onChange={(e) =>
-                          setEditForm((prev) => ({ ...prev, textMode: e.target.value as "title" | "subtitle" | "text" }))
+                          setEditForm((prev) => ({ ...prev, textMode: e.target.value as "title" | "subtitle" | "text" | "greeting" }))
                         }
                         className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-gray-200"
                       >
                         <option value="title">{t("editPanel.title")}</option>
                         <option value="subtitle">{t("editPanel.subtitle")}</option>
                         <option value="text">{t("editPanel.text")}</option>
+                        {editingWidget.type === "text_card" ? <option value="greeting">{t("cardType.greeting")}</option> : null}
                       </select>
+                      {editForm.textMode === "greeting" ? (
+                        <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("greeting.hint")}</p>
+                      ) : null}
                     </div>
+                    {editForm.textMode === "greeting" ? (
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">{t("greeting.color")}</label>
+                        <select
+                          value={editForm.greeting_color ?? "auto"}
+                          onChange={(e) => setEditForm((prev) => ({ ...prev, greeting_color: e.target.value as GreetingColor }))}
+                          className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 dark:border-white/10 dark:bg-white/5 dark:text-gray-200"
+                        >
+                          <option value="auto">{t("greeting.colorAuto")}</option>
+                          <option value="white">{t("greeting.colorWhite")}</option>
+                          <option value="dark">{t("greeting.colorDark")}</option>
+                        </select>
+                      </div>
+                    ) : null}
                     <label className="flex items-center gap-2 cursor-pointer">
                       <input
                         type="checkbox"
@@ -4112,9 +4147,9 @@ export default function DashboardEditPage() {
                           <input
                             type="number"
                             min={160}
-                            max={500}
+                            max={editForm.textMode === "greeting" ? GREETING_MAX_WIDTH : 500}
                             step={10}
-                            value={editForm.width ?? 280}
+                            value={editForm.width ?? (editForm.textMode === "greeting" ? GREETING_DEFAULT_WIDTH : 280)}
                             onChange={(e) => {
                               const v = parseInt(e.target.value, 10);
                               setEditForm((prev) => ({ ...prev, width: v != null && !Number.isNaN(v) ? v : undefined }));
@@ -4122,9 +4157,9 @@ export default function DashboardEditPage() {
                             placeholder="280"
                             className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder-gray-500 dark:border-white/10 dark:bg-white/5 dark:text-gray-200 dark:placeholder-gray-500"
                           />
-                          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{t("editPanel.default280px")}</p>
+                          <p className="mt-0.5 text-xs text-gray-500 dark:text-gray-400">{editForm.textMode === "greeting" ? t("greeting.widthHint") : t("editPanel.default280px")}</p>
                         </div>
-                        <div>
+                        <div className={editForm.textMode === "greeting" ? "hidden" : undefined}>
                           <label className="mb-1 block text-xs font-medium text-gray-500 dark:text-gray-400">
                             {t("editPanel.switchOptional")}
                           </label>
@@ -8361,12 +8396,13 @@ export default function DashboardEditPage() {
                         ...(editForm.iconTouched ? { icon: editForm.icon || undefined } : {}),
                         title: editForm.title,
                         textMode: editForm.textMode ?? "title",
+                        greeting_color: editForm.textMode === "greeting" ? editForm.greeting_color ?? "auto" : undefined,
                         show_icon: editForm.show_icon ?? false,
                         icon: editForm.icon ?? "Type",
                         page: clampPageIndex(editForm.page ?? 0, pageCount),
                         ...(editingWidget.type === "text_card" && {
                           width: editForm.width != null && editForm.width > 0 ? editForm.width : undefined,
-                          entity_id: editForm.entity_id || undefined,
+                          entity_id: editForm.textMode === "greeting" ? undefined : editForm.entity_id || undefined,
                         }),
                       } : {
                         visibility: normalizeVisibility(editForm.visibility),
