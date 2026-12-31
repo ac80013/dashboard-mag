@@ -4,6 +4,11 @@ export const WAKE_WORD_IDS = ["ok_nabu", "hey_jarvis", "alexa", "hey_mycroft", "
 
 export type WakeWordId = (typeof WAKE_WORD_IDS)[number];
 
+/** La parola di KODI («Ehi Kodi»): la riconosce Home Assistant, non il tablet. C'è solo dove è installato KODI. */
+export const KODI_WAKE_WORD_ID = "home_assistant";
+
+export type WakeWordChoice = WakeWordId | typeof KODI_WAKE_WORD_ID;
+
 export type WakeWordStatus = "off" | "loading" | "armed" | "denied" | "error";
 
 export const DEFAULT_WAKE_WORD_ID: WakeWordId = "ok_nabu";
@@ -58,6 +63,21 @@ export function isWakeWordId(value: string | null | undefined): value is WakeWor
 
 export function resolveWakeWordId(value: string | null | undefined): WakeWordId {
   return isWakeWordId(value) ? value : DEFAULT_WAKE_WORD_ID;
+}
+
+/** Senza una scelta salvata vale quella di KODI, dove c'è (vedi `effectiveWakeWord`). */
+export function resolveWakeWordChoice(value: string | null | undefined): WakeWordChoice {
+  return isWakeWordId(value) ? value : KODI_WAKE_WORD_ID;
+}
+
+/** Si sta ancora cercando, non c'è, c'è. */
+export type KodiPresence = "unknown" | "absent" | "present";
+
+/** La parola che vale davvero su questo dispositivo. null = si sta ancora guardando se c'è KODI. */
+export function effectiveWakeWord(choice: WakeWordChoice, kodi: KodiPresence): WakeWordChoice | null {
+  if (isWakeWordId(choice)) return choice;
+  if (kodi === "present") return KODI_WAKE_WORD_ID;
+  return kodi === "absent" ? DEFAULT_WAKE_WORD_ID : null;
 }
 
 export function wakeWordModelRef(id: WakeWordId): string | { name: string; url: string } {

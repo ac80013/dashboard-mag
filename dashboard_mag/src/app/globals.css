@@ -1163,3 +1163,94 @@ html.dark[data-card-style="white"] .card-tile-off {
   -webkit-mask-image: none;
   mask-image: none;
 }
+
+/* Satellite vocale: l'anello che ascolta, pensa e risponde (sopra a dashboard e salvaschermo). */
+.voice-live-shade {
+  background: linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0.42) 55%, transparent);
+  animation: voice-live-in 180ms ease-out;
+}
+.voice-orb {
+  --voice-level: 0;
+  --voice-a: #22d3ee;
+  --voice-b: #8b5cf6;
+  position: relative;
+  display: flex;
+  height: 5.5rem;
+  width: 5.5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+}
+.voice-orb-ring {
+  position: absolute;
+  inset: 0.35rem;
+  border-radius: 9999px;
+  background: conic-gradient(from 0deg, var(--voice-a), var(--voice-b), var(--voice-a));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.45rem), #000 calc(100% - 0.4rem));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 0.45rem), #000 calc(100% - 0.4rem));
+}
+.voice-orb-core {
+  display: flex;
+  height: 3rem;
+  width: 3rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, var(--voice-a), var(--voice-b));
+}
+.voice-orb-listening .voice-orb-core {
+  transform: scale(calc(0.72 + var(--voice-level) * 0.62));
+}
+.voice-orb-listening .voice-orb-ring {
+  animation: voice-breathe 1.6s ease-in-out infinite;
+}
+.voice-orb-processing .voice-orb-ring {
+  background: conic-gradient(from 0deg, transparent 0 25%, var(--voice-a), var(--voice-b));
+  animation: voice-spin 0.9s linear infinite;
+}
+.voice-orb-processing .voice-orb-core {
+  transform: scale(0.6);
+}
+.voice-orb-responding .voice-orb-core {
+  animation: voice-talk 0.62s ease-in-out infinite alternate;
+}
+.voice-orb-done {
+  --voice-a: #34d399;
+  --voice-b: #059669;
+}
+.voice-orb-error {
+  --voice-a: #fbbf24;
+  --voice-b: #d97706;
+}
+@keyframes voice-live-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes voice-breathe {
+  50% {
+    transform: scale(1.1);
+  }
+}
+@keyframes voice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes voice-talk {
+  from {
+    transform: scale(0.78);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-orb-ring,
+  .voice-orb-core,
+  .voice-live-shade {
+    animation: none !important;
+  }
+}

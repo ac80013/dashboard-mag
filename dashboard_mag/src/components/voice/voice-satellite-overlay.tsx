@@ -5,20 +5,36 @@ import { createPortal } from "react-dom";
 import { Loader2, Mic, Send, Square, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
-import { hydrateVoiceSatelliteStore, useVoiceSatelliteStore } from "@/stores/voice-satellite-store";
+import { currentWakeWord, hydrateVoiceSatelliteStore, useVoiceSatelliteStore, usesKodi } from "@/stores/voice-satellite-store";
+import { usesNativeAssist } from "@/lib/native-assist";
+import { KodiLink, KodiVoice } from "./kodi-voice";
+import { VoiceLive } from "./voice-live";
 import { VoiceSatelliteEngine } from "./voice-satellite-engine";
 
 export function VoiceSatelliteOverlay() {
   const enabled = useVoiceSatelliteStore((s) => s.enabled);
   const open = useVoiceSatelliteStore((s) => s.open);
+  const kodi = useVoiceSatelliteStore(usesKodi);
+  const word = useVoiceSatelliteStore(currentWakeWord);
+  const [nativeApp, setNativeApp] = useState(false);
   useEffect(() => {
     hydrateVoiceSatelliteStore();
+    setNativeApp(usesNativeAssist());
   }, []);
-  if (!enabled) return null;
   return (
     <>
-      <VoiceSatelliteEngine />
-      {open && typeof document !== "undefined" ? createPortal(<VoiceSatelliteSheet />, document.body) : null}
+      {/* Anche da spento: così KODI sa che questo dispositivo può diventare un satellite. */}
+      <KodiLink />
+      {/* In http dentro l'app il microfono lo ha solo l'app: il tasto in alto apre il suo Assist. */}
+      {!enabled || nativeApp || !word ? null : kodi ? (
+        <>
+          <KodiVoice />
+          <VoiceLive />
+        </>
+      ) : (
+        <VoiceSatelliteEngine />
+      )}
+      {enabled && open && typeof document !== "undefined" ? createPortal(<VoiceSatelliteSheet />, document.body) : null}
     </>
   );
 }
@@ -38,12 +54,18 @@ function VoiceSatelliteSheet() {
   const requestListen = useVoiceSatelliteStore((s) => s.requestListen);
   const requestStopListen = useVoiceSatelliteStore((s) => s.requestStopListen);
   const requestCancelListen = useVoiceSatelliteStore((s) => s.requestCancelListen);
+  const requestText = useVoiceSatelliteStore((s) => s.requestText);
+  const viaKodi = useVoiceSatelliteStore(usesKodi);
   const [text, setText] = useState("");
 
   const submitText = useCallback(async () => {
     const next = text.trim();
     if (!next || phase === "processing" || phase === "listening") return;
     setText("");
+    if (viaKodi) {
+      requestText(next);
+      return;
+    }
     setPhase("processing");
     setTurn({ transcript: next, speech: "", error: null });
     try {
@@ -81,7 +103,7 @@ function VoiceSatelliteSheet() {
       setTurn({ error: err instanceof Error ? err.message : t("voice.error") });
       setPhase("error");
     }
-  }, [conversationId, phase, pipelineId, setPhase, setTurn, t, text]);
+  }, [conversationId, phase, pipelineId, requestText, setPhase, setTurn, t, text, viaKodi]);
 
   const toggleListen = useCallback(() => {
     if (phase === "processing") return;

@@ -45,6 +45,22 @@ export function lightVideoPath(name: string, version: number): string {
   return path.join(getLightVideoDir(), lightVideoFileName(name, version));
 }
 
+/** Fotogramma fermo di un video, per l'elenco dei file: sta accanto alla copia leggera. */
+export function videoPosterFileName(name: string, version: number): string {
+  return lightVideoFileName(name, version).replace(/\.mp4$/, ".jpg");
+}
+
+/** Argomenti di ffmpeg per il fotogramma, preso all'istante `at` (secondi). */
+export function videoPosterArgs(input: string, output: string, at: number): string[] {
+  return [
+    "-nostdin", "-hide_banner", "-loglevel", "error", "-y",
+    "-ss", String(at), "-i", input,
+    "-map", "0:v:0", "-frames:v", "1", "-vf", "scale=w='min(480,iw)':h=-2",
+    "-c:v", "mjpeg", "-q:v", "5", "-f", "image2",
+    output,
+  ];
+}
+
 /** Argomenti di ffmpeg. `toneMap`: i video HDR dell'iPhone vanno riportati ai colori normali, se ffmpeg lo sa fare. */
 export function lightVideoArgs(input: string, output: string, toneMap: boolean): string[] {
   const scale =
@@ -142,6 +158,40 @@ async function work(): Promise<void> {
   }
 }
 
+let posters: Promise<unknown> = Promise.resolve();
+
+/**
+ * File con il fotogramma fermo del video, preparato la prima volta che serve; null se non si riesce.
+ * L'elenco non deve mai caricare i video per farne vedere l'anteprima: con una decina di filmati del telefono
+ * aperti insieme i tablet da parete si bloccano. Uno alla volta: aprendo la pagina se ne chiedono tanti insieme.
+ */
+export function videoPoster(name: string, version: number): Promise<string | null> {
+  const make = async (): Promise<string | null> => {
+    const target = path.join(getLightVideoDir(), videoPosterFileName(name, version));
+    const there = (file: string) => stat(file).then((s) => s.size > 0, () => false);
+    if (await there(target)) return target;
+    if (ffmpegMissing) return null;
+    const light = lightVideoPath(name, version);
+    const input = (await there(light)) ? light : path.join(getScreensaverPhotoDir(), name);
+    const partial = `${target}.part`;
+    await mkdir(getLightVideoDir(), { recursive: true });
+    // Il primo istante spesso è nero; i filmati più corti di mezzo secondo si prendono dall'inizio.
+    for (const at of [0.5, 0]) {
+      const result = await run("ffmpeg", videoPosterArgs(input, partial, at));
+      if (result.missing) return null;
+      if (result.ok && (await there(partial))) {
+        await rename(partial, target);
+        return target;
+      }
+    }
+    await unlink(partial).catch(() => undefined);
+    return null;
+  };
+  const job = posters.then(make).catch(() => null);
+  posters = job;
+  return job;
+}
+
 /** Toglie le copie di video che non ci sono più (o sostituiti). */
 async function prune(existing: string[], wanted: Set<string>): Promise<void> {
   for (const file of existing) {
@@ -163,6 +213,7 @@ export async function syncLightVideos(items: { name: string; version: number }[]
     if (!isVideoName(item.name)) continue;
     const file = lightVideoFileName(item.name, item.version);
     wanted.add(file);
+    wanted.add(videoPosterFileName(item.name, item.version));
     if (ready.has(file)) {
       states.set(item.name, "ready");
     } else if (ffmpegMissing || failed.has(file)) {

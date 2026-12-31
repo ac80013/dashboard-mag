@@ -4,8 +4,9 @@ import { Loader2, Mic } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "@/hooks/use-translation";
 import { headerVoiceCaption, headerVoiceOpensOverlay, isVoiceSessionActive } from "@/lib/voice-session";
-import { WAKE_WORD_MODELS } from "@/lib/wake-word";
-import { hydrateVoiceSatelliteStore, useVoiceSatelliteStore } from "@/stores/voice-satellite-store";
+import { showNativeAssist, usesNativeAssist } from "@/lib/native-assist";
+import { WAKE_WORD_MODELS, isWakeWordId } from "@/lib/wake-word";
+import { currentWakeWord, hydrateVoiceSatelliteStore, useVoiceSatelliteStore, usesKodi } from "@/stores/voice-satellite-store";
 import { useEffect } from "react";
 
 export function HeaderVoice({ contentLight }: { contentLight?: boolean } = {}) {
@@ -18,10 +19,19 @@ export function HeaderVoice({ contentLight }: { contentLight?: boolean } = {}) {
   const error = useVoiceSatelliteStore((s) => s.error);
   const source = useVoiceSatelliteStore((s) => s.source);
   const wakeWordEnabled = useVoiceSatelliteStore((s) => s.wakeWordEnabled);
-  const wakeWordId = useVoiceSatelliteStore((s) => s.wakeWordId);
+  const wakeWord = useVoiceSatelliteStore(currentWakeWord);
   const wakeWordStatus = useVoiceSatelliteStore((s) => s.wakeWordStatus);
   const setOpen = useVoiceSatelliteStore((s) => s.setOpen);
+  const pipelineId = useVoiceSatelliteStore((s) => s.pipelineId);
   const requestStopListen = useVoiceSatelliteStore((s) => s.requestStopListen);
+  const requestListen = useVoiceSatelliteStore((s) => s.requestListen);
+  const requestCancelListen = useVoiceSatelliteStore((s) => s.requestCancelListen);
+  const viaKodi = useVoiceSatelliteStore(usesKodi);
+  const waiting = useVoiceSatelliteStore((s) => usesKodi(s) && s.kodiDevice == null);
+  const elsewhere = useVoiceSatelliteStore((s) => usesKodi(s) && s.kodiElsewhere);
+  const haWakeWordName = useVoiceSatelliteStore((s) => s.haWakeWordName);
+  const satelliteProblem = useVoiceSatelliteStore((s) => s.satelliteProblem);
+  const satellitePhase = useVoiceSatelliteStore((s) => s.satellitePhase);
 
   useEffect(() => {
     hydrateVoiceSatelliteStore();
@@ -32,7 +42,20 @@ export function HeaderVoice({ contentLight }: { contentLight?: boolean } = {}) {
   const active = isVoiceSessionActive(phase);
   const armed = wakeWordEnabled && wakeWordStatus === "armed" && !active;
   const captionKind = headerVoiceCaption({ phase, transcript, speech, error, armed });
-  const phrase = t(WAKE_WORD_MODELS[wakeWordId].labelKey);
+  const phrase = isWakeWordId(wakeWord) ? t(WAKE_WORD_MODELS[wakeWord].labelKey) : haWakeWordName || t("voice.kodiPhrase");
+  const trouble = waiting
+    ? t("voice.kodiWaiting")
+    : elsewhere
+      ? t("voice.kodiElsewhere")
+      : satelliteProblem === "tap"
+        ? t("voice.problemTap")
+        : satelliteProblem === "pipeline" || satelliteProblem === "nohass"
+          ? t("voice.problemPipeline")
+          : satelliteProblem
+            ? t("voice.problemMic")
+            : satellitePhase === "offline"
+              ? t("voice.offline")
+              : null;
   const caption =
     captionKind === "listening"
       ? t("voice.listening")
@@ -46,15 +69,17 @@ export function HeaderVoice({ contentLight }: { contentLight?: boolean } = {}) {
               ? speech
               : captionKind === "error"
                 ? error || t("voice.error")
-                : captionKind === "armed"
-                  ? phrase
-                  : wakeWordEnabled && wakeWordStatus === "loading"
-                    ? t("voice.wakeLoading")
-                    : wakeWordEnabled && wakeWordStatus === "denied"
-                      ? t("voice.wakeDenied")
-                      : wakeWordEnabled && wakeWordStatus === "error"
-                        ? t("voice.wakeError")
-                        : null;
+                : trouble
+                  ? trouble
+                  : captionKind === "armed"
+                    ? phrase
+                    : wakeWordEnabled && wakeWordStatus === "loading"
+                      ? t("voice.wakeLoading")
+                      : wakeWordEnabled && wakeWordStatus === "denied"
+                        ? t("voice.wakeDenied")
+                        : wakeWordEnabled && wakeWordStatus === "error"
+                          ? t("voice.wakeError")
+                          : null;
   const showChip = Boolean(caption);
   const label = caption || t("voice.title");
   const listening = phase === "listening";
@@ -64,6 +89,14 @@ export function HeaderVoice({ contentLight }: { contentLight?: boolean } = {}) {
     <button
       type="button"
       onClick={() => {
+        if (usesNativeAssist() && showNativeAssist(pipelineId)) return;
+        // Con KODI basta un tocco: ascolta subito, e un altro tocco dice «ho finito».
+        if (viaKodi && !open) {
+          if (phase === "listening") requestStopListen();
+          else if (active) requestCancelListen();
+          else requestListen();
+          return;
+        }
         if (source === "wake" && phase === "listening") {
           requestStopListen();
           return;

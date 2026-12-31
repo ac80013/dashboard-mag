@@ -88,6 +88,30 @@ describe.skipIf(!hasFfmpeg)("copie leggere", () => {
     expect(existsSync(path.join(root, "light", file))).toBe(false);
   }, 40_000);
 
+  it("per l'elenco dà un fotogramma fermo, mai il video, e lo toglie insieme al video", async () => {
+    const source = path.join(root, "in", "clip.mov");
+    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1080x1920:r=30:d=2", source]);
+    // più corto di mezzo secondo
+    execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=320x240:r=30:d=0.2", path.join(root, "in", "corto.mp4")]);
+    writeFileSync(path.join(root, "in", "rotto.mov"), "non è un video");
+    const { GET } = await import("@/app/api/screensaver/photo/route");
+    const thumb = (name: string) => GET(new Request(`http://x/api/screensaver/photo?name=${name}&w=300&v=1`));
+    // tutti insieme, come fa la pagina
+    const [clip, corto, rotto] = await Promise.all([thumb("clip.mov"), thumb("corto.mp4"), thumb("rotto.mov")]);
+    expect([clip.status, corto.status, rotto.status]).toEqual([200, 200, 404]);
+    expect(clip.headers.get("content-type")).toBe("image/jpeg");
+    const bytes = new Uint8Array(await clip.arrayBuffer());
+    expect([bytes[0], bytes[1]]).toEqual([0xff, 0xd8]);
+    expect(bytes.byteLength).toBeLessThan(120_000);
+    // la seconda volta c'è già, e l'elenco non lo butta via
+    await vi.waitFor(async () => expect((await list()).every((p) => p.light !== "pending")).toBe(true), { timeout: 30_000, interval: 200 });
+    const jpg = () => readdirSync(path.join(root, "light")).filter((f) => f.endsWith(".jpg")).length;
+    expect(jpg()).toBe(2);
+    rmSync(source);
+    await list();
+    expect(jpg()).toBe(1);
+  }, 40_000);
+
   it("senza ffmpeg usa gli originali", async () => {
     writeFileSync(path.join(root, "in", "clip.mov"), "x");
     vi.stubEnv("PATH", "/nessuno");

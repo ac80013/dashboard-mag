@@ -1,8 +1,32 @@
 # Changelog
 
-**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 30 dicembre 2026 (versione 3.9.0).
+**Dashboard MAG** è una versione modificata di [Home Assistant Dashboard Builder](https://github.com/hiddevanbrussel/Dashboard-Home-Assistant) di Hidde van Brussel (licenza GNU GPL v3), da cui parte con la versione 0.5.11. Qui sotto ci sono le modifiche fatte da **MAG Smart Home**, dalla più recente alla più vecchia. Ultima modifica: 31 dicembre 2026 (versione 3.11.1).
 
 La storia del progetto originale, fino alla 0.5.11, è in [homeassistant-addon/CHANGELOG.md](homeassistant-addon/CHANGELOG.md).
+
+## [3.11.1]
+
+- **Personalizza e pagina di caricamento dal telefono**: l'elenco dei file del salvaschermo mostra un fotogramma fermo di ogni video. Prima caricava tutti i video originali insieme per farne vedere l'anteprima, e i tablet da parete si bloccavano.
+
+## [3.11.0]
+
+**KODI**, l'assistente vocale di MAG Smart Home, sui dispositivi con la dashboard.
+
+KODI è un'integrazione di Home Assistant a parte. Dove c'è, ogni tablet, telefono o PC con la dashboard può diventare un suo satellite: risponde a «Ehi Kodi», sa in che stanza è, parla dal dispositivo o da una cassa di casa e si vede in Home Assistant insieme agli altri satelliti. Dove non c'è non cambia niente: resta la voce di base, con le parole riconosciute dal browser («Okay Nabu», «Hey Jarvis»…).
+
+- **Satellite vocale**: Impostazioni → App → Satellite vocale. Con KODI ci sono stanza, cassa e voce, le stesse che si vedono in Home Assistant.
+- **Anello animato** in basso mentre ascolta, pensa e risponde: si vede anche sopra il salvaschermo. Un tocco lo interrompe.
+- **Tasto del microfono in alto**: con KODI basta un tocco e si parla.
+- Funziona con qualsiasi larghezza dello schermo, con o senza la barra di Home Assistant.
+
+Per restare sempre in ascolto serve un indirizzo **https** e la dashboard aperta sullo schermo (il salvaschermo va bene). Con un indirizzo http, nell'app di Home Assistant, il tasto in alto apre l'Assist dell'app, come nella 3.9.1.
+
+## [3.9.1]
+
+Microfono anche senza https.
+
+- Nell'**app di Home Assistant** il pulsante del microfono apre l'Assist dell'app, che ascolta anche con un indirizzo di casa in http (`http://192.168…`). Non servono certificati né impostazioni sul tablet.
+- In un browser normale senza https le impostazioni spiegano perché il microfono è bloccato e cosa fare.
 
 ## [3.9.0]
 

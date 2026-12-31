@@ -31,6 +31,31 @@ async function shrinkIfLarge(file: File): Promise<File> {
   }
 }
 
+/** Anteprima: sempre un'immagine ferma, anche per i video. Caricarli tutti insieme per farne vedere uno bloccava i tablet. */
+function MediaThumb({ photo }: { photo: Photo }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <>
+      {failed ? null : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={withBasePath(`/api/screensaver/photo?name=${encodeURIComponent(photo.name)}&w=300&v=${photo.version}`)}
+          alt={photo.name}
+          loading="lazy"
+          decoding="async"
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      )}
+      {photo.kind === "video" ? (
+        <span className="pointer-events-none absolute bottom-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white">
+          <Film className="h-3.5 w-3.5" aria-hidden />
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 /** Gestione delle foto nella cartella media/screensaver: caricamento, elenco ed eliminazione. */
 export function ScreensaverFolderPanel({
   phoneHint = false,
@@ -152,29 +177,7 @@ export function ScreensaverFolderPanel({
           <ul className="grid grid-cols-3 gap-2">
             {photos.map((photo) => (
               <li key={photo.name} className="relative aspect-square overflow-hidden rounded-2xl bg-white/10 ring-1 ring-white/10">
-                {photo.kind === "video" ? (
-                  <>
-                    <video
-                      src={`${withBasePath(`/api/screensaver/photo?name=${encodeURIComponent(photo.name)}&v=${photo.version}`)}#t=0.5`}
-                      preload="metadata"
-                      muted
-                      playsInline
-                      className="h-full w-full object-cover"
-                      aria-label={photo.name}
-                    />
-                    <span className="pointer-events-none absolute bottom-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white">
-                      <Film className="h-3.5 w-3.5" aria-hidden />
-                    </span>
-                  </>
-                ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={withBasePath(`/api/screensaver/photo?name=${encodeURIComponent(photo.name)}&w=300&v=${photo.version}`)}
-                    alt={photo.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                )}
+                <MediaThumb photo={photo} />
                 <button
                   type="button"
                   onClick={() => void handleDelete(photo.name)}
@@ -230,29 +233,7 @@ export function ScreensaverFolderPanel({
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {photos.map((photo) => (
             <li key={photo.name} className="group relative aspect-square overflow-hidden rounded-xl bg-black/5 dark:bg-white/10">
-              {photo.kind === "video" ? (
-                <>
-                  <video
-                    src={`${withBasePath(`/api/screensaver/photo?name=${encodeURIComponent(photo.name)}&v=${photo.version}`)}#t=0.5`}
-                    preload="metadata"
-                    muted
-                    playsInline
-                    className="h-full w-full object-cover"
-                    aria-label={photo.name}
-                  />
-                  <span className="pointer-events-none absolute bottom-1.5 left-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white">
-                    <Film className="h-3.5 w-3.5" aria-hidden />
-                  </span>
-                </>
-              ) : (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={withBasePath(`/api/screensaver/photo?name=${encodeURIComponent(photo.name)}&w=300&v=${photo.version}`)}
-                  alt={photo.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              )}
+              <MediaThumb photo={photo} />
               <button
                 type="button"
                 onClick={() => void handleDelete(photo.name)}

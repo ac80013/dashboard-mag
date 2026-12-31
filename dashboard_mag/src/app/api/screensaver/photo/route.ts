@@ -6,7 +6,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { requireApiAuthOrUpload } from "@/lib/require-api-auth";
 import { getScreensaverPhotoDir, isSafePhotoName, isVideoName, videoContentType } from "@/lib/screensaver-folder";
-import { lightVideoPath } from "@/lib/screensaver-video";
+import { lightVideoPath, videoPoster } from "@/lib/screensaver-video";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +61,15 @@ export async function GET(request: Request) {
   const requested = Number(url.searchParams.get("w"));
   const side = Number.isFinite(requested) && requested >= 64 ? Math.min(Math.round(requested), MAX_SIZE) : MAX_SIZE;
   try {
+    if (isVideoName(name) && requested >= 64) {
+      // Miniatura di un video: un fotogramma fermo, mai il video.
+      const { mtimeMs } = await stat(path.join(getScreensaverPhotoDir(), name));
+      const poster = await videoPoster(name, Math.round(mtimeMs));
+      if (!poster) return NextResponse.json({ error: "Anteprima non disponibile." }, { status: 404 });
+      return new NextResponse(new Uint8Array(await readFile(poster)), {
+        headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=86400" },
+      });
+    }
     if (isVideoName(name)) {
       const version = Number(url.searchParams.get("v"));
       if (url.searchParams.get("light") === "1" && Number.isSafeInteger(version)) {

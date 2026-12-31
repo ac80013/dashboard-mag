@@ -79,7 +79,7 @@ Buongiorno, buonasera, Buon Natale. E a mezzanotte del 31 ti fa gli auguri.
 - Timer, notizie e partite della tua squadra
 - Pagina **Famiglia**: i compiti dei bambini, con i punti
 - Avvisi quando qualcosa in casa cambia, per esempio a pulizia finita
-- Assistente vocale di Home Assistant dal microfono del tablet (nel browser serve una connessione https)
+- Assistente vocale di Home Assistant dal microfono del tablet: nell'app di Home Assistant funziona anche senza https, nel browser serve una connessione https
 
 **Salvaschermo**
 

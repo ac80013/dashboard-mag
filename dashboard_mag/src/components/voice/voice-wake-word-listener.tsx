@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { hydrateVoiceSatelliteStore, useVoiceSatelliteStore } from "@/stores/voice-satellite-store";
+import { currentWakeWord, hydrateVoiceSatelliteStore, useVoiceSatelliteStore } from "@/stores/voice-satellite-store";
+import { usesNativeAssist } from "@/lib/native-assist";
 import { downsampleTo16k, floatTo16BitPcm } from "@/lib/voice-audio";
 import {
   WAKE_WORD_COOLDOWN_MS,
   WAKE_WORD_MODELS_BASE,
   WAKE_WORD_THRESHOLD,
   appendWakeWordPcm,
+  isWakeWordId,
   shouldRunWakeWordListener,
   wakeWordModelRef,
   type WakeWordId,
@@ -25,7 +27,7 @@ type WakeEngine = {
 export function VoiceWakeWordListener() {
   const enabled = useVoiceSatelliteStore((s) => s.enabled);
   const wakeWordEnabled = useVoiceSatelliteStore((s) => s.wakeWordEnabled);
-  const wakeWordId = useVoiceSatelliteStore((s) => s.wakeWordId);
+  const wakeWord = useVoiceSatelliteStore(currentWakeWord);
   const phase = useVoiceSatelliteStore((s) => s.phase);
   const setWakeWordStatus = useVoiceSatelliteStore((s) => s.setWakeWordStatus);
   const triggerWakeListen = useVoiceSatelliteStore((s) => s.triggerWakeListen);
@@ -39,11 +41,19 @@ export function VoiceWakeWordListener() {
     hydrateVoiceSatelliteStore();
   }, []);
 
-  const armed = shouldRunWakeWordListener({ enabled, wakeWordEnabled, phase });
+  // «Ehi Kodi» la riconosce Home Assistant (vedi KodiVoice): qui non si accende niente.
+  const local = isWakeWordId(wakeWord) ? wakeWord : null;
+  const armed = local != null && shouldRunWakeWordListener({ enabled, wakeWordEnabled, phase });
 
   useEffect(() => {
-    if (!armed) {
-      if (!enabled || !wakeWordEnabled) statusRef.current("off");
+    if (!armed || !local) {
+      if (local && (!enabled || !wakeWordEnabled)) statusRef.current("off");
+      return;
+    }
+
+    // In http dentro l'app il browser non ha il microfono: la parola di attivazione la ascolta l'app.
+    if (usesNativeAssist()) {
+      statusRef.current("off");
       return;
     }
 
@@ -130,7 +140,7 @@ export function VoiceWakeWordListener() {
       }
     }
 
-    void start(wakeWordId);
+    void start(local);
 
     return () => {
       cancelled = true;
@@ -139,7 +149,7 @@ export function VoiceWakeWordListener() {
       stream?.getTracks().forEach((track) => track.stop());
       void engine?.reset?.();
     };
-  }, [armed, enabled, wakeWordEnabled, wakeWordId]);
+  }, [armed, enabled, local, wakeWordEnabled]);
 
   return null;
 }
